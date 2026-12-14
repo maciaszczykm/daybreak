@@ -1,7 +1,7 @@
 import IOKit.pwr_mgt
 import Testing
 
-@testable import Insomnia
+@testable import Daybreak
 
 /// Stands in for macOS: hands out assertions, and writes down what was taken and given back.
 private final class FakePower {

@@ -14,23 +14,27 @@ let bitmap = NSBitmapImageRep(
 NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: bitmap)
 NSGraphicsContext.current!.imageInterpolation = .high
 NSGradient(
-  starting: NSColor(srgbRed: 0.22, green: 0.23, blue: 0.40, alpha: 1),
+  starting: NSColor(srgbRed: 0.32, green: 0.20, blue: 0.24, alpha: 1),
   ending: NSColor(srgbRed: 0.07, green: 0.07, blue: 0.13, alpha: 1))!
   .draw(in: NSRect(x: 0, y: 0, width: 1280, height: 640), angle: -70)
 
 func text(_ string: String, _ size: CGFloat, _ weight: NSFont.Weight, _ color: NSColor, x: CGFloat, y: CGFloat) {
   string.draw(
     at: NSPoint(x: x, y: y),
-    withAttributes: [.font: NSFont.systemFont(ofSize: size, weight: weight), .foregroundColor: color])
+    withAttributes: [
+      .font: NSFont(
+        descriptor: NSFont.systemFont(ofSize: size, weight: weight).fontDescriptor.withDesign(
+          size > 80 ? .serif : .default)!, size: size)!, .foregroundColor: color,
+    ])
 }
-let amber = NSColor(srgbRed: 0.98, green: 0.75, blue: 0.14, alpha: 1)
+let peach = NSColor(srgbRed: 1, green: 0.86, blue: 0.67, alpha: 1)
 let soft = NSColor(white: 1, alpha: 0.72)
 
 icon.draw(in: NSRect(x: 62, y: 428, width: 150, height: 150))
-text("Insomnia", 96, .bold, .white, x: 76, y: 308)
+text("Daybreak", 96, .bold, .white, x: 76, y: 308)
 text("Keeps your Mac awake", 42, .semibold, .white, x: 80, y: 238)
 text("from the menu bar", 42, .semibold, .white, x: 80, y: 186)
-text("One click on the eye", 28, .regular, amber, x: 80, y: 128)
+text("For a while or until you stop it", 28, .regular, peach, x: 80, y: 128)
 text("Open source · macOS 14 or later", 19, .regular, soft, x: 80, y: 52)
 
 // The panel is fitted into the right half, in the middle of it.

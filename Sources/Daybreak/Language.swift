@@ -11,7 +11,7 @@ var pickedLanguage: String? {
 }
 
 /// The interface's language: the one picked in the settings, else Polish where the Mac's
-/// languages, or the language chosen for Insomnia in System Settings, put it before English.
+/// languages, or the language chosen for Daybreak in System Settings, put it before English.
 /// `--lang pl|en` decides it for a snapshot.
 func currentLanguage() -> String {
   if let flag = CommandLine.arguments.firstIndex(of: "--lang"), CommandLine.arguments.count > flag + 1 {
@@ -25,34 +25,35 @@ var polish = currentLanguage() == "pl"
 
 /// The interface's text in Polish, by its English text. The command line stays in English.
 let polishText: [String: String] = [
-  "Awake": "Czuwa",
+  "Your Mac stays awake": "Mac nie zasypia",
+  "Your Mac can sleep": "Mac usypia jak zwykle",
+  "Keep awake": "Nie usypiaj",
+  "End session": "Zakończ sesję",
   "Off": "Wyłączona",
-  "Click to let your Mac sleep.": "Kliknij, aby Mac mógł zasnąć.",
-  "Click to keep your Mac awake.": "Kliknij, aby Mac nie zasypiał.",
-  "Your Mac and its display stay awake": "Mac i jego ekran nie zasypiają",
-  "Your Mac stays awake, its display may sleep": "Mac nie zasypia, ekran może się wygasić",
-  "Your Mac sleeps as usual": "Mac zasypia jak zwykle",
-  "Sleeps as usual": "Zasypia jak zwykle",
-  "Mac & display": "Mac i ekran",
-  "Mac only": "tylko Mac",
-  "Keep awake indefinitely": "Czuwaj bez limitu czasu",
-  "Keep awake for 30 minutes": "Czuwaj przez 30 minut",
-  "Keep awake for 1 hour": "Czuwaj przez 1 godzinę",
-  "Keep awake for 2 hours": "Czuwaj przez 2 godziny",
+  "Until": "Do",
+  "Tomorrow": "Jutro",
+  "Custom timer": "Ustaw czas sesji",
+  "Extend by 15 minutes": "Przedłuż o 15 minut",
+  "Back": "Wróć",
+  "Duration": "Czas trwania",
+  "End time": "Godzina końca",
+  "Minutes": "Minuty",
+  "Enter a whole number from 1 to 1,440.": "Wpisz liczbę całkowitą od 1 do 1440.",
+  "Update timer": "Zmień czas sesji",
+  "Start session": "Rozpocznij sesję",
+  "Show time in menu bar": "Pokazuj czas na pasku menu",
+  "Show timer controls": "Pokaż opcje czasu",
+  "Show seconds in the panel": "Pokazuj sekundy w panelu",
   "Closing the lid still puts a MacBook to sleep.": "Zamknięcie pokrywy nadal usypia MacBooka.",
-  "Keep display on": "Nie wygaszaj ekranu",
+  "Keep display on": "Pozostaw ekran włączony",
   "Off: the display may sleep and lock while the Mac stays awake":
     "Wyłączone: ekran może się wygasić i zablokować, a Mac dalej nie zasypia",
   "Settings": "Ustawienia",
-  "Appearance": "Wygląd",
-  "System": "Systemowy",
-  "Dark": "Ciemny",
-  "Light": "Jasny",
   "Language": "Język",
   "Auto": "Auto",
   "Open at login": "Otwieraj po zalogowaniu",
   "When opened": "Po otwarciu",
-  "Whether Insomnia is on when it opens": "Czy Insomnia po otwarciu jest włączona",
+  "Whether Daybreak is on when it opens": "Czy Daybreak po otwarciu jest włączona",
   "As before": "Bez zmian",
   "On": "Włączona",
   "Shortcut": "Skrót",
@@ -62,9 +63,9 @@ let polishText: [String: String] = [
   "macOS refused the request.": "macOS odrzucił prośbę.",
   "Settings (⌘,)": "Ustawienia (⌘,)",
   "Close Settings": "Zamknij ustawienia",
-  "Quit Insomnia": "Zakończ Insomnia",
-  "Insomnia, keeping the Mac awake": "Insomnia, Mac nie zasypia",
-  "Insomnia, off": "Insomnia, wyłączona",
+  "Quit Daybreak": "Zamknij Daybreak",
+  "Daybreak, keeping the Mac awake": "Daybreak, Mac nie zasypia",
+  "Daybreak, off": "Daybreak, wyłączona",
 ]
 
 /// `english` in the interface's language.

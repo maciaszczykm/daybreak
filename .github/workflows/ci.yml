@@ -49,9 +49,9 @@ jobs:
 
       - name: Check the built app
         run: |
-          app=.build/app/Insomnia.app
+          app=.build/app/Daybreak.app
           codesign --verify "$app"
-          "$app/Contents/MacOS/Insomnia" shell-init | grep -q _insomnia
+          "$app/Contents/MacOS/Daybreak" shell-init | grep -q _daybreak
 
   # Every release's notes come from CHANGELOG.md, so a version that was tagged must keep its
   # section there, and no published release may be left without notes.

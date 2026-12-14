@@ -5,7 +5,7 @@ import SwiftUI
 /// What a view keeps between redraws, such as whether the pointer is over it. It is used like
 /// SwiftUI's own: `@ViewState private var hovered = false`.
 ///
-/// `@State` itself is a macro whose plugin comes only with Xcode. Insomnia has to build with the
+/// `@State` itself is a macro whose plugin comes only with Xcode. Daybreak has to build with the
 /// Command Line Tools alone, so this wraps the `State` value underneath, which needs no macro.
 @propertyWrapper
 struct ViewState<Value>: DynamicProperty {
@@ -15,6 +15,7 @@ struct ViewState<Value>: DynamicProperty {
     state = State(initialValue: wrappedValue)
   }
 
+  var projectedValue: Binding<Value> { state.projectedValue }
   var wrappedValue: Value {
     get { state.wrappedValue }
     nonmutating set { state.wrappedValue = newValue }

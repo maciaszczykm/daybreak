@@ -5,7 +5,7 @@ import SwiftUI
 
 /// Says on standard error that a picture could not be written, and stops with a failure.
 func failToWrite(_ path: String, _ error: Error) -> Never {
-  FileHandle.standardError.write(Data("insomnia: could not write \(path): \(error.localizedDescription)\n".utf8))
+  FileHandle.standardError.write(Data("daybreak: could not write \(path): \(error.localizedDescription)\n".utf8))
   exit(1)
 }
 
@@ -41,25 +41,41 @@ func runDebugCommands() {
   if let flag = arguments.firstIndex(of: "--snapshot"), arguments.count > flag + 1 {
     MainActor.assumeIsolated {
       let dark = arguments.contains("--dark")
-      let light = arguments.contains("--light")
-      let snapshotAppearance: AppAppearance = light ? .light : .dark
-      let forcedScheme: ColorScheme = light ? .light : .dark
-      // --sample is for a picture that can be published: Insomnia turned on, and the settings as
+      // --sample is for a picture that can be published: Daybreak turned on, and the settings as
       // they come, whatever this Mac's are.
       let sample = arguments.contains("--sample")
       var state = sample ? PanelState(awake: true, display: true) : PanelState()
+      state.custom = arguments.contains("--custom")
+      state.controls = (sample || TimerOption.controls.enabled()) && !arguments.contains("--compact")
+      if !sample {
+        state.count = TimerOption.count.enabled()
+        state.seconds = TimerOption.seconds.enabled()
+        if state.awake { state.session = Session.restore(settings.object(forKey: Session.key), at: state.now) }
+      }
+      if sample { state.now = Calendar.current.date(bySettingHour: 16, minute: 48, second: 0, of: Date())! }
+      if let i = arguments.firstIndex(of: "--phase"), arguments.count > i + 1, let phase = Double(arguments[i + 1]),
+        (0...1).contains(phase)
+      {
+        state.samplePhase = phase
+      }
       // --on and --off show it turned on or off; --no-display, with the display left to sleep.
       if arguments.contains("--on") { state.awake = true }
-      if arguments.contains("--off") { state.awake = false }
+      if arguments.contains("--off") {
+        state.awake = false
+        state.session = nil
+      }
       if arguments.contains("--no-display") { state.display = false }
       // --duration 30m|1h|2h shows a timed awake session partway through.
       if let at = arguments.firstIndex(of: "--duration"), arguments.count > at + 1,
         let duration = AwakeDuration(rawValue: arguments[at + 1]), let total = duration.seconds
       {
-        state.duration = duration
-        if state.awake { state.remaining = total * 0.72 }
+        let now = state.now
+        if state.awake {
+          state.session = Session(
+            start: now.addingTimeInterval(-total * 0.3), end: now.addingTimeInterval(total * 0.7), preset: duration)
+        }
       }
-      // --dropdown opening, appearance, or language opens that setting's menu, with --settings.
+      // --dropdown opening or language opens that setting's menu, with --settings.
       var snapshotDropdown: String?
       if let at = arguments.firstIndex(of: "--dropdown"), arguments.count > at + 1 {
         snapshotDropdown = arguments[at + 1]
@@ -67,12 +83,12 @@ func runDebugCommands() {
       stillPanel = true  // a picture shows the panel at rest
       let renderer = ImageRenderer(
         content: PanelView(
-          state: state, actions: PanelActions(), appearance: snapshotAppearance, forcedScheme: forcedScheme,
+          state: state, actions: PanelActions(),
           settings: !arguments.contains("--settings")
             ? nil
             : sample
               ? PanelSettings(
-                login: false, shortcut: false, opening: .asLeft, appearance: .system, language: nil,
+                login: false, shortcut: false, opening: .asLeft, language: nil,
                 dropdown: snapshotDropdown)
               : PanelSettings(dropdown: snapshotDropdown)
         )
@@ -86,7 +102,7 @@ func runDebugCommands() {
     exit(0)
   }
 
-  // `--snapshot-label <file.png> [--sample]` renders the menu bar item shut, open, and every frame
+  // `--snapshot-label <file.png> [--sample]` renders the menu bar item at night, by day, and every frame
   // in between, to check them. With --sample it draws a picture that can be published instead:
   // the item on and off, as it looks on a light menu bar and on a dark one.
   if let flag = arguments.firstIndex(of: "--snapshot-label"), arguments.count > flag + 1 {
@@ -94,7 +110,7 @@ func runDebugCommands() {
       writeSampleLabel(to: arguments[flag + 1])
       exit(0)
     }
-    let items = stride(from: 0.0, through: 1.0, by: 0.125).map { menuBarFrame(open: $0) }
+    let items = stride(from: 0.0, through: 1.0, by: 0.125).map { menuBarFrame(daylight: $0) }
     let rowHeight: CGFloat = 24
     let size = NSSize(width: 40, height: CGFloat(items.count) * rowHeight)
     let bitmap = drawing(size) {
@@ -111,9 +127,9 @@ func runDebugCommands() {
 }
 
 /// Writes the menu bar item's publishable picture: two strips of menu bar, a light one and a dark
-/// one, each with the item while Insomnia is on and while it is off.
+/// one, each with the item while Daybreak is on and while it is off.
 func writeSampleLabel(to path: String) {
-  let items = [menuBarFrame(open: 1), menuBarFrame(open: 0)]
+  let items = [menuBarFrame(daylight: 1), menuBarFrame(daylight: 0)]
   let barHeight: CGFloat = 28
   let padding: CGFloat = 14
   let between: CGFloat = 26

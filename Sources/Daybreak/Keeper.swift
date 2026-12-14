@@ -8,55 +8,61 @@ final class PanelWindow: NSPanel {
   override var canBecomeKey: Bool { true }
 }
 
-/// What the `insomnia` command sends to the running app, as distributed notifications.
+/// What the `daybreak` command sends to the running app, as distributed notifications.
 let turnOnNotification = Notification.Name("\(appIdentifier).on")
 let turnOffNotification = Notification.Name("\(appIdentifier).off")
 
 /// What the command opens the app with when it was not running and is to keep the Mac awake.
 let turnOnArgument = "--turn-on"
 
+enum PanelPage { case home, settings, timer }
+
 final class Keeper: NSObject, NSApplicationDelegate, NSWindowDelegate {
   var statusItem: NSStatusItem!
   var window: PanelWindow?  // set while the panel is open
   var hosting: NSHostingView<PanelView>?
   var monitors: [Any] = []
-  var settingsShown = false  // while the panel shows the settings
+  var page: PanelPage = .home
+  var pageAnimation: Timer?
   var dropdown: String?  // the id of the setting whose menu is open
   var lastClose = Date.distantPast
   let power = PowerHold()
-  var awakeDuration: AwakeDuration = .forever
-  var awakeUntil: Date?  // set while awake for a timed duration
-  var awakeTimer: Timer?  // fires at awakeUntil to turn Insomnia off
-  var panelRefreshTimer: Timer?  // refreshes countdown while the panel is open
-  var eyeOpen: CGFloat = 0  // 0 while the menu bar's eye is shut, 1 while it is open
-  var eyeAnimation: Timer?
+  var session: Session?
+  var awakeTimer: Timer?
+  var panelRefreshTimer: Timer?
+  var daylight: CGFloat = 0  // 0 at night, 1 by day
+  var sunAnimation: Timer?
 
   func applicationDidFinishLaunching(_ notification: Notification) {
     // Positions count from the right edge of the screen, so a large one puts the icon left of the
     // other menu bar icons. Only set once: after that macOS remembers where the user drags it.
-    let positionKey = "NSStatusItem Preferred Position Insomnia"
+    let positionKey = "NSStatusItem Preferred Position Daybreak"
     if UserDefaults.standard.object(forKey: positionKey) == nil {
       UserDefaults.standard.set(10_000, forKey: positionKey)
     }
     statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-    statusItem.autosaveName = "Insomnia"
-    statusItem.button?.image = menuBarFrame(open: 0)
+    statusItem.autosaveName = "Daybreak"
+    statusItem.button?.image = menuBarFrame(daylight: 0)
+    statusItem.button?.imagePosition = .imageLeading
+    statusItem.button?.font = .menuBarFont(ofSize: 0)
     statusItem.button?.target = self
     statusItem.button?.action = #selector(clicked)
     statusItem.button?.sendAction(on: [.leftMouseDown, .rightMouseDown])
 
-    // As the settings say: by default awake again if it was on when it last quit.
-    setAwake(
-      awakeAtStart(whenOpened(), left: keepAwake(), askedOn: CommandLine.arguments.contains(turnOnArgument)))
+    restoreSession()
+    NSWorkspace.shared.notificationCenter.addObserver(
+      self, selector: #selector(clockChanged(_:)), name: NSWorkspace.didWakeNotification, object: nil)
+    NotificationCenter.default.addObserver(
+      self, selector: #selector(clockChanged(_:)), name: .NSSystemClockDidChange, object: nil)
 
     if shortcutOn { setShortcut { [weak self] in self?.toggleAwake() } }
 
-    // `insomnia on` and `insomnia off` in a terminal reach the running app this way.
+    // `daybreak on` and `daybreak off` in a terminal reach the running app this way.
     for (name, awake) in [(turnOnNotification, true), (turnOffNotification, false)] {
       DistributedNotificationCenter.default().addObserver(
         forName: name, object: nil, queue: .main
       ) { [weak self] _ in
-        self?.setAwake(awake)
+        self?.setAwake(awake, session: self?.session)
       }
     }
   }

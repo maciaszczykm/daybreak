@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Insomnia
+@testable import Daybreak
 
 @Suite struct SettingsTests {
   @Test func aNewInstallIsOffWithTheDisplayKeptOn() {
@@ -38,7 +38,7 @@ import Testing
     #expect(!awakeAtStart(.off, left: left, askedOn: false))
   }
 
-  // `insomnia on` opened the app: that wins over the setting.
+  // `daybreak on` opened the app: that wins over the setting.
   @Test(arguments: [Opening.asLeft, .on, .off])
   func beingAskedToTurnOnWins(_ opening: Opening) {
     #expect(awakeAtStart(opening, left: false, askedOn: true))
@@ -52,28 +52,11 @@ import Testing
     #expect(info["CFBundleIdentifier"] as? String == appIdentifier)
   }
 
-  @Test func durationPresetsHaveExpectedSpansAndProgress() {
+  @Test func durationPresetsHaveExpectedSpans() {
     #expect(AwakeDuration.forever.seconds == nil)
     #expect(AwakeDuration.minutes30.seconds == 1800)
     #expect(AwakeDuration.hour1.seconds == 3600)
     #expect(AwakeDuration.hours2.seconds == 7200)
 
-    let timed = PanelState(awake: true, display: true, duration: .hour1, remaining: 1800)
-    #expect(timed.progress == 0.5)
-
-    let off = PanelState(awake: false, display: true, duration: .hour1, remaining: 1800)
-    #expect(off.progress == nil)
-
-    let forever = PanelState(awake: true, display: true, duration: .forever, remaining: 1800)
-    #expect(forever.progress == nil)
-  }
-
-  @Test func appearanceFollowsSystemUnlessPicked() {
-    #expect(appAppearance(in: [String: Any]()) == .system)
-    #expect(appAppearance(in: [appearanceKey: "dark"]) == .dark)
-    #expect(appAppearance(in: [appearanceKey: "light"]) == .light)
-    #expect(appAppearance(in: [appearanceKey: "system"]) == .system)
-    #expect(appAppearance(in: [appearanceKey: "auto"]) == .system)
-    #expect(appAppearance(in: [appearanceKey: 42]) == .system)
   }
 }

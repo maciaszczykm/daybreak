@@ -3,49 +3,22 @@
 import AppKit
 import SwiftUI
 
-/// A small circular symbol button that lights up under the pointer.
-struct IconButton: View {
-  let symbol: String
-  let help: String
-  var destructive = false
-  var size: CGFloat = 24
-  var iconSize: CGFloat = 12
-  let action: () -> Void
-  @ViewState private var hovered = false
-  @Environment(\.colorScheme) private var scheme
-
-  var body: some View {
-    let theme = Theme.forScheme(scheme)
-    Button(action: action) {
-      Image(systemName: symbol)
-        .font(.system(size: iconSize, weight: .medium))
-        .foregroundStyle(hovered ? (destructive ? theme.red : theme.text) : theme.muted)
-        .frame(width: size, height: size)
-        .background(hovered ? (destructive ? theme.redFill : theme.rowHover) : Color.clear, in: Circle())
-        .contentShape(Circle())
-    }
-    .buttonStyle(.plain)
-    .onHover { hovered = $0 }
-    .help(help)
-  }
-}
-
-/// A switch, amber while it is on and active. It only shows: the line it stands on is the button.
+/// A switch in the theme’s accent colour. It only shows: the line it stands on is the button.
 struct Switch: View {
   let on: Bool
-  var scale: CGFloat = 1
-  var active = true
+
   @Environment(\.colorScheme) private var scheme
 
   var body: some View {
     let theme = Theme.forScheme(scheme)
-    let track = on ? (active ? theme.switchLitTrack : theme.switchMutedOnTrack) : theme.switchOffTrack
-    let thumb = (on && active) ? theme.switchLitThumb : theme.switchThumb
-    Capsule().fill(track).frame(width: 30 * scale, height: 18 * scale)
+    let track = on ? theme.switchLitTrack : theme.switchOffTrack
+    let thumb = on ? theme.switchLitThumb : Color.white
+    Capsule().fill(track).frame(width: 28, height: 16)
+      .overlay(Capsule().strokeBorder(theme.text.opacity(0.12), lineWidth: 0.5))
       .overlay(alignment: on ? .trailing : .leading) {
-        Circle().fill(thumb).frame(width: 14 * scale, height: 14 * scale)
-          .shadow(color: Color.black.opacity(theme.isLight ? 0.14 : 0.25), radius: 1, y: 0.5)
-          .padding(2 * scale)
+        Circle().fill(thumb).frame(width: 13, height: 13)
+          .shadow(color: Color.black.opacity(theme.isLight ? 0.18 : 0.27), radius: 1.2, y: 0.8)
+          .padding(1.5)
       }
       .animation(turning, value: on)
   }
@@ -61,9 +34,8 @@ struct SettingLabel: View {
   var body: some View {
     let theme = Theme.forScheme(scheme)
     HStack(spacing: 8) {
-      Image(systemName: icon).font(.system(size: 11, weight: .medium)).foregroundStyle(theme.key)
-        .frame(width: 22, height: 22).background(theme.surface, in: RoundedRectangle(cornerRadius: 6))
-        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(theme.surfaceBorder, lineWidth: 0.5))
+      Image(systemName: icon).font(.system(size: 14, weight: .regular)).foregroundStyle(theme.accent.opacity(0.9))
+        .frame(width: 22, height: 22)
       Text(title).font(.system(size: 13)).foregroundStyle(theme.text).lineLimit(1)
       HStack(spacing: 3) {
         ForEach(keys, id: \.self) { key in
@@ -97,11 +69,11 @@ struct ToggleLine: View {
         Spacer(minLength: 0)
         Switch(on: on)
       }
-      .padding(.horizontal, 6).padding(.vertical, 5)
+      .padding(.horizontal, 6).frame(height: 36)
       .background(hovered ? theme.rowHover : Color.clear, in: RoundedRectangle(cornerRadius: 8))
       .contentShape(RoundedRectangle(cornerRadius: 8))
     }
-    .buttonStyle(.plain)
+    .buttonStyle(.plain).accessibilityValue(tr(on ? "On" : "Off"))
     .onHover { hovered = $0 }
     .help(note ?? "")
   }
@@ -120,28 +92,26 @@ struct DropdownRow: View {
 
   var body: some View {
     let theme = Theme.forScheme(scheme)
-    HStack(spacing: 8) {
-      SettingLabel(icon: icon, title: title)
-      Spacer(minLength: 0)
-      Button(action: action) {
+    Button(action: action) {
+      HStack(spacing: 8) {
+        SettingLabel(icon: icon, title: title)
+        Spacer(minLength: 0)
         HStack(spacing: 5) {
-          Text(value).font(.system(size: 12, weight: .medium)).foregroundStyle(theme.text)
+          Text(value).font(.system(size: 12, weight: .medium)).foregroundStyle(theme.accent)
           Image(systemName: "chevron.up.chevron.down").font(.system(size: 9, weight: .semibold))
             .foregroundStyle(theme.muted)
         }
-        .padding(.horizontal, 10).frame(height: DropdownMenu.itemHeight)
-        .background(theme.surface, in: RoundedRectangle(cornerRadius: 8))
-        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(theme.surfaceBorder, lineWidth: 0.5))
+        .padding(.horizontal, 6).frame(height: DropdownMenu.itemHeight)
+        .background(open ? theme.selected : Color.clear, in: RoundedRectangle(cornerRadius: 8))
         .contentShape(Rectangle())
+        .anchorPreference(key: DropdownAnchor.self, value: .bounds) { open ? $0 : nil }
       }
-      .buttonStyle(.plain)
-      .anchorPreference(key: DropdownAnchor.self, value: .bounds) { open ? $0 : nil }
-    }
-    .padding(.horizontal, 6).padding(.vertical, 4)
-    .background(hovered ? theme.rowHover : Color.clear, in: RoundedRectangle(cornerRadius: 8))
-    .contentShape(RoundedRectangle(cornerRadius: 8))
-    .onHover { hovered = $0 }
-    .help(note ?? "")
+      .padding(.horizontal, 6).frame(height: 36)
+      .background(hovered || open ? theme.rowHover : Color.clear, in: RoundedRectangle(cornerRadius: 8))
+      .contentShape(RoundedRectangle(cornerRadius: 8))
+    }.buttonStyle(.plain)
+      .onHover { hovered = $0 }
+      .help(note ?? "")
   }
 }
 
@@ -210,5 +180,68 @@ struct DropdownItem: View {
     }
     .buttonStyle(.plain)
     .onHover { hovered = $0 }
+  }
+}
+
+/// The highlight covers the same area as the click target, including transparent padding.
+struct ButtonHighlight: ViewModifier {
+  let pressed: Bool
+  let tint: Color
+  let radius: CGFloat
+  @ViewState private var hovered = false
+  @Environment(\.isEnabled) private var enabled
+
+  func body(content: Content) -> some View {
+    content
+      .overlay {
+        RoundedRectangle(cornerRadius: radius, style: .continuous)
+          .fill(tint.opacity(enabled && pressed ? 0.22 : enabled && hovered ? 0.12 : 0))
+          .allowsHitTesting(false)
+      }
+      .contentShape(Rectangle())
+      .opacity(pressed ? 0.88 : 1)
+      .onHover { hovered = $0 }
+      .animation(panelMoves ? .easeOut(duration: 0.12) : nil, value: hovered)
+  }
+}
+
+struct PanelButton: ButtonStyle {
+  var tint: Color = .primary
+  var radius: CGFloat = 10
+  func makeBody(configuration: Configuration) -> some View {
+    configuration.label.modifier(ButtonHighlight(pressed: configuration.isPressed, tint: tint, radius: radius))
+  }
+}
+
+extension View {
+  func panelHeader() -> some View {
+    frame(height: 44).padding(.top, 5)
+  }
+
+  func panelTitle() -> some View {
+    font(.system(size: 18, weight: .semibold, design: .serif)).tracking(-0.6)
+  }
+}
+
+struct BackButton: View {
+  let title: String
+  let action: () -> Void
+  @ViewState private var hovered = false
+  @Environment(\.colorScheme) private var scheme
+
+  var body: some View {
+    let theme = Theme.forScheme(scheme)
+    Button(action: action) {
+      HStack(spacing: 2) {
+        Image(systemName: "chevron.left").font(.system(size: 15, weight: .semibold))
+          .foregroundStyle(theme.accent)
+          .frame(width: 32, height: 32).background(hovered ? theme.selected : Color.clear, in: Circle())
+        Text(title).panelTitle().foregroundStyle(theme.text)
+      }
+      .padding(.trailing, 6).frame(height: 44).contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .onHover { hovered = $0 }
+    .help(tr("Back")).accessibilityLabel(tr("Back")).accessibilityValue(title)
   }
 }

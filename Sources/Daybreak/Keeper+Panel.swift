@@ -12,7 +12,7 @@ extension Keeper {
 
   func show() {
     guard let button = statusItem.button, let anchor = button.window else { return }
-    settingsShown = false
+    page = .home
     dropdown = nil
 
     let hosting = NSHostingView(rootView: makePanelView())
@@ -29,7 +29,6 @@ extension Keeper {
     window.contentView = hosting
     window.delegate = self
     self.window = window
-    applyWindowAppearance()
 
     // Under the icon, left edges aligned, and kept on the screen.
     var origin = NSPoint(x: anchor.frame.minX, y: anchor.frame.minY - 5 - size.height)
@@ -74,12 +73,13 @@ extension Keeper {
 
   func hide() {
     guard let window else { return }
+    pageAnimation?.invalidate()
+    pageAnimation = nil
     self.window = nil  // first: closing makes the window give up the keyboard, which calls back here
     hosting = nil
+    syncPanelRefreshTimer()
     monitors.forEach(NSEvent.removeMonitor)
     monitors = []
-    panelRefreshTimer?.invalidate()
-    panelRefreshTimer = nil
     lastClose = Date()
     window.orderOut(nil)
     statusItem.button?.highlight(false)
@@ -89,70 +89,126 @@ extension Keeper {
     hide()
   }
 
+  /// Keep both pages alive while the landscape and the window height change together.
+  func navigate(to destination: PanelPage) {
+    guard let hosting, page != destination else { return }
+    let start = hosting.rootView.pageProgress ?? (page == .home ? 0.0 : 1.0)
+    pageAnimation?.invalidate()
+    pageAnimation = nil
+    page = destination
+    dropdown = nil
+    let transition = PageTransition(from: start, to: destination == .home ? 0 : 1)
+    guard panelMoves, start != transition.to else { return render() }
+
+    var initial = destination == .home ? hosting.rootView : makePanelView()
+    initial.pageProgress = start
+    displayPanel(initial)
+    let began = ProcessInfo.processInfo.systemUptime
+    let timer = Timer(timeInterval: 1.0 / 60, repeats: true) { [weak self] timer in
+      guard let self, var page = self.hosting?.rootView else { return timer.invalidate() }
+      let fraction = transition.progress(after: ProcessInfo.processInfo.systemUptime - began)
+      if fraction == transition.to || !panelMoves {
+        timer.invalidate()
+        self.pageAnimation = nil
+        self.render()
+      } else {
+        page.pageProgress = fraction
+        self.displayPanel(page)
+      }
+    }
+    pageAnimation = timer
+    RunLoop.main.add(timer, forMode: .common)
+  }
+
+  func showSettings() {
+    navigate(to: page == .settings ? .home : .settings)
+  }
+
   /// Redraws the panel, if it is open, keeping its top left corner in place if its height changes.
   func render() {
+    guard let hosting else { return }
+    var next = makePanelView()
+    if pageAnimation != nil {
+      next.pageProgress = hosting.rootView.pageProgress
+      if page == .home {
+        next.settings = hosting.rootView.settings
+        next.state.custom = hosting.rootView.state.custom
+      }
+    }
+    displayPanel(next)
+  }
+
+  func displayPanel(_ panel: PanelView) {
     guard let window, let hosting else { return }
-    hosting.rootView = makePanelView()
+    let anchor = window.frame
+    hosting.rootView = panel
     let size = hosting.fittingSize
-    if size != window.frame.size {
-      window.setFrame(
-        NSRect(x: window.frame.minX, y: window.frame.maxY - size.height, width: size.width, height: size.height),
-        display: true)
+    let frame = NSRect(x: anchor.minX, y: anchor.maxY - size.height, width: size.width, height: size.height)
+    if frame != window.frame {
+      window.setFrame(frame, display: true)
       window.invalidateShadow()
-    }
-  }
-
-  /// Keeps the countdown label and progress ring fresh while the panel is open on a timed session.
-  func syncPanelRefreshTimer() {
-    panelRefreshTimer?.invalidate()
-    panelRefreshTimer = nil
-    guard window != nil, awakeUntil != nil else { return }
-    let timer = Timer(timeInterval: 15, repeats: true) { [weak self] _ in
-      self?.render()
-    }
-    RunLoop.main.add(timer, forMode: .common)
-    panelRefreshTimer = timer
-  }
-
-  /// Applies the user's chosen appearance (system, dark, or light) to the open panel window.
-  func applyWindowAppearance() {
-    guard let window else { return }
-    switch appAppearance() {
-    case .system: window.appearance = nil
-    case .dark: window.appearance = NSAppearance(named: .darkAqua)
-    case .light: window.appearance = NSAppearance(named: .aqua)
     }
   }
 
   func makePanelView() -> PanelView {
     let awake = power.held != nil
-    let remaining = awake ? awakeUntil.map { max(0, $0.timeIntervalSinceNow) } : nil
     return PanelView(
-      state: PanelState(awake: awake, display: keepDisplayOn(), duration: awakeDuration, remaining: remaining),
+      state: PanelState(
+        awake: awake, display: keepDisplayOn(), session: session, controls: TimerOption.controls.enabled(),
+        count: TimerOption.count.enabled(), seconds: TimerOption.seconds.enabled(), custom: page == .timer),
       actions: PanelActions(
         toggleAwake: { [weak self] in self?.toggleAwake() },
         toggleDisplay: { [weak self] in self?.toggleDisplay() },
         selectDuration: { [weak self] duration in self?.selectDuration(duration) },
+        extend: { [weak self] in
+          guard let self, let session = self.session, session.end > Date() else { return }
+
+          self.setAwake(true, session: session.extended())
+        },
+        showCustom: { [weak self] in
+          guard let self else { return }
+          self.navigate(to: self.page == .timer ? .home : .timer)
+        },
+        setDeadline: { [weak self] end in
+          guard let self else { return }
+          let now = Date()
+          guard self.page == .timer, end > now else { return }
+          self.navigate(to: .home)
+
+          self.setAwake(true, session: Session(start: now, end: end))
+        },
+        toggleOption: { [weak self] option in
+          settings.set(!option.enabled(), forKey: option.rawValue)
+          self?.syncPanelRefreshTimer()
+
+          self?.refreshCountdown()
+        },
         showSettings: { [weak self] in self?.showSettings() },
         toggleLogin: { [weak self] in self?.toggleLogin() },
         toggleShortcut: { [weak self] in self?.toggleShortcut() },
         setWhenOpened: { [weak self] opening in self?.setWhenOpened(opening) },
-        setAppearance: { [weak self] appearance in self?.setAppearance(appearance) },
         openDropdown: { [weak self] id in self?.openDropdown(id) },
         setLanguage: { [weak self] language in self?.setLanguage(language) },
         quit: { NSApp.terminate(nil) }),
-      appearance: appAppearance(),
-      settings: settingsShown ? PanelSettings(dropdown: dropdown) : nil)
+      settings: page == .settings ? PanelSettings(dropdown: dropdown) : nil)
   }
 
-  /// The panel's keys: space or return to turn Insomnia on or off, ⌘, for the settings, escape
+  /// The panel's keys: space or return to turn Daybreak on or off, ⌘, for the settings, escape
   /// to close. Returns whether the key was used.
   func handleKey(_ event: NSEvent) -> Bool {
     let command = event.modifierFlags.contains(.command)
     switch event.keyCode {
     case 53:  // escape puts an open menu away first, then the settings, then the panel
-      if dropdown != nil { openDropdown(nil) } else if settingsShown { showSettings() } else { hide() }
+      if dropdown != nil {
+        openDropdown(nil)
+      } else if page != .home {
+        navigate(to: .home)
+      } else {
+        hide()
+      }
     case 36, 76, 49:  // return, enter, space
+      guard page == .home else { return false }
+      if pageAnimation != nil { return true }
       toggleAwake()
     default:
       let key = event.charactersIgnoringModifiers ?? ""

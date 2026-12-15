@@ -51,7 +51,7 @@ jobs:
         run: |
           app=.build/app/Daybreak.app
           codesign --verify "$app"
-          "$app/Contents/MacOS/Daybreak" shell-init | grep -q _daybreak
+          grep -q _daybreak < <("$app/Contents/MacOS/Daybreak" shell-init)
 
   # Every release's notes come from CHANGELOG.md, so a version that was tagged must keep its
   # section there, and no published release may be left without notes.

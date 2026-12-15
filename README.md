@@ -7,7 +7,7 @@ whether to keep the display on. A sunrise marks the start of a session. The moon
 returns when your Mac can sleep again.
 
 <p align="center">
-  <img src="assets/demo.png" width="364" alt="Daybreak at night with Keep awake, then at sunrise with End session, timer presets">
+  <img src="assets/demo.png" width="364" alt="Daybreak at night with Keep awake, then at sunrise with End session">
 </p>
 
 ## Install

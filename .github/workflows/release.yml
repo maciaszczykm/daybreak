@@ -59,9 +59,11 @@ jobs:
           ./build.sh "$RUNNER_TEMP/out" --universal
           app="$RUNNER_TEMP/out/Daybreak.app"
           codesign --verify --deep --strict "$app"
-          lipo -archs "$app/Contents/MacOS/Daybreak" | tee /dev/stderr | grep -q "x86_64"
-          lipo -archs "$app/Contents/MacOS/Daybreak" | grep -q "arm64"
-          "$app/Contents/MacOS/Daybreak" shell-init | grep -q _daybreak
+          archs=$(lipo -archs "$app/Contents/MacOS/Daybreak")
+          echo "$archs" >&2
+          grep -q "x86_64" <<< "$archs"
+          grep -q "arm64" <<< "$archs"
+          grep -q _daybreak < <("$app/Contents/MacOS/Daybreak" shell-init)
 
       # ditto keeps the signature and the app's layout intact, which zip does not promise.
       - name: Zip it
@@ -102,7 +104,7 @@ jobs:
           [[ "$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$app/Contents/Info.plist")" == "$VERSION" ]]
           codesign --verify --deep --strict "$app"
           if xattr -p com.apple.quarantine "$app" 2>/dev/null; then echo "Still quarantined"; exit 1; fi
-          daybreak shell-init | grep -q _daybreak
+          grep -q _daybreak < <(daybreak shell-init)
 
       - name: Push the cask
         working-directory: tap

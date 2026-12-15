@@ -5,6 +5,8 @@ released are listed under Unreleased.
 
 ## Unreleased
 
+## 2.0.1 — 2026-12-15
+
 - Settings are grouped under General, Keeping awake and Session duration.
 
 ## 2.0.0 — 2026-12-15

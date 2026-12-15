@@ -6,16 +6,28 @@ struct SettingsView: View {
   let settings: PanelSettings
   let actions: PanelActions
   let state: PanelState
+  @Environment(\.colorScheme) private var scheme
+
+  private func section(_ title: String, first: Bool = false) -> some View {
+    Text(tr(title)).font(.system(size: 12, weight: .semibold))
+      .foregroundStyle(Theme.forScheme(scheme).accent)
+      .padding(.leading, 8).padding(.top, first ? 2 : 10)
+      .accessibilityAddTraits(.isHeader)
+  }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 1) {
       BackButton(title: tr("Settings"), action: actions.showSettings)
         .panelHeader().padding(.bottom, 4)
 
+      section("General", first: true)
       ToggleLine(
         icon: "power", title: tr("Open at login"), on: settings.login, action: actions.toggleLogin)
       dropdown(
         "sunrise", tr("When opened"), hint: tr("Choose whether Daybreak starts active"), id: "opening")
+      dropdown("globe", tr("Language"), id: "language")
+
+      section("Keeping awake")
       ToggleLine(
         icon: "keyboard", title: tr("Shortcut"), keys: shortcutKeys,
         hint: tr("Toggle keeping awake from any app"), on: settings.shortcut, action: actions.toggleShortcut)
@@ -25,6 +37,8 @@ struct SettingsView: View {
         hint: tr("When off, the display can sleep while Mac stays awake"),
         on: state.display, action: actions.toggleDisplay
       )
+
+      section("Session duration")
       ToggleLine(icon: "timer", title: tr("Show timer controls"), on: state.controls) {
         actions.toggleOption(.controls)
       }
@@ -38,8 +52,6 @@ struct SettingsView: View {
       ) {
         actions.toggleOption(.seconds)
       }
-
-      dropdown("globe", tr("Language"), id: "language")
     }
     .overlayPreferenceValue(DropdownAnchor.self) { anchor in
       if let anchor, let open = settings.dropdown {

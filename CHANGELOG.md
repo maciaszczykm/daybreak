@@ -5,6 +5,8 @@ released are listed under Unreleased.
 
 ## Unreleased
 
+- Settings are grouped under General, Keeping awake and Session duration.
+
 ## 2.0.0 — 2026-12-15
 
 - The main button changes colour in sync with the sky and uses a centred text label.

@@ -28,6 +28,14 @@ import Testing
     }
   }
 
+  @Test func settingsHeadings() {
+    inLanguage(polish: true) {
+      #expect(tr("General") == "Ogólne")
+      #expect(tr("Keeping awake") == "Czuwanie")
+      #expect(tr("Session duration") == "Czas sesji")
+    }
+  }
+
   @Test func keepAwakeLabel() {
     inLanguage(polish: true) {
       #expect(tr("Keep awake") == "Nie usypiaj")

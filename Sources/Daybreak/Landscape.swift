@@ -4,14 +4,19 @@ import SwiftUI
 struct SunPosition {
   let center: CGPoint
   let intensity: Double
+
   init(day: Double, elapsed: Double?) {
+    self.init(day: day, timed: elapsed == nil ? 0 : 1, elapsed: elapsed ?? 0)
+  }
+
+  init(day: Double, timed: Double, elapsed: Double) {
     let rise = smooth((day - 0.29) / 0.71)
-    if let p = elapsed {
-      center = CGPoint(x: 100 + (5 + 114 * p) * rise, y: 248 - (107 - 37 * p - 12 * p * p) * rise)
-    } else {
-      center = CGPoint(x: 123 + 59 * rise, y: 248 - 81 * rise)
-    }
-    intensity = smooth((rise - 0.18) / 0.77) * (1 - 0.45 * pow(elapsed ?? 0, 3))
+    let unlimited = CGPoint(x: 123 + 59 * rise, y: 248 - 81 * rise)
+    let arc = CGPoint(
+      x: 100 + (5 + 114 * elapsed) * rise, y: 248 - (107 - 37 * elapsed - 12 * elapsed * elapsed) * rise)
+    let w = min(1, max(0, timed))
+    center = CGPoint(x: unlimited.x + (arc.x - unlimited.x) * w, y: unlimited.y + (arc.y - unlimited.y) * w)
+    intensity = smooth((rise - 0.18) / 0.77) * (1 - 0.45 * pow(elapsed * w, 3))
   }
 }
 
@@ -81,14 +86,19 @@ private struct Terrain {
 
 struct Landscape: View, Animatable {
   var day: Double
-  var elapsed: Double?
-  var animatableData: Double {
-    get { day }
-    set { day = newValue }
+  var timed: Double
+  var elapsed: Double
+  var animatableData: AnimatablePair<Double, AnimatablePair<Double, Double>> {
+    get { AnimatablePair(day, AnimatablePair(timed, elapsed)) }
+    set {
+      day = newValue.first
+      timed = newValue.second.first
+      elapsed = newValue.second.second
+    }
   }
   var body: some View {
     Canvas { context, _ in
-      let p = elapsed ?? 0
+      let p = elapsed * min(1, max(0, timed))
       func color(_ night: UInt32, _ morning: UInt32, _ sunset: UInt32) -> Color {
         hex(blend(night, blend(morning, sunset, p), day))
       }
@@ -112,7 +122,7 @@ struct Landscape: View, Animatable {
       crescent.clip(to: Path(ellipseIn: CGRect(x: m.x - 8, y: m.y - 20, width: 30, height: 30)), options: .inverse)
       crescent.fill(disc, with: .color(hex(0xfff5d5)))
 
-      let sun = SunPosition(day: day, elapsed: elapsed)
+      let sun = SunPosition(day: day, timed: timed, elapsed: elapsed)
       let center = sun.center
       context.glow(.init(x: center.x, y: 186), 225, 77, sun.intensity * 0.69, 0xffbb58)
       context.glow(center, 105, 95, sun.intensity * 0.88, 0xffdf7a)

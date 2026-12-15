@@ -5,6 +5,8 @@ func menuBarFrame(daylight: CGFloat) -> NSImage {
   let strokeWidth: CGFloat = 1.15
   let t = min(1, max(0, daylight))
   let image = NSImage(size: NSSize(width: 22, height: 22), flipped: false) { _ in
+    // Lift by 0.5 pt so the sun/moon and horizon sit centered in the 22 pt menu bar slot.
+    NSGraphicsContext.current?.cgContext.translateBy(x: 0, y: 0.5)
     NSColor.black.setStroke()
     let path = NSBezierPath()
     path.lineWidth = strokeWidth

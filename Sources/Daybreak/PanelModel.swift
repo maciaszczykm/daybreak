@@ -6,10 +6,11 @@ struct PanelState: Equatable {
   var display = keepDisplayOn()
   var session: Session?
   var now = Date()
-  var controls = true
-  var count = true
-  var seconds = false
+  var controls = false
+  var count = false
+  var seconds = true
   var custom = false
+  var customInput = "45m"
   var samplePhase: Double?
   var title: String { tr(awake ? "Your Mac stays awake" : "Your Mac can sleep") }
   var detail: String {
@@ -17,11 +18,11 @@ struct PanelState: Equatable {
     return dayPrefix(session.end, now: now) + formatRemaining(session.remaining(at: now), seconds: seconds)
   }
 }
+
 struct PanelActions {
   var toggleAwake: () -> Void = {}
   var toggleDisplay: () -> Void = {}
   var selectDuration: (AwakeDuration) -> Void = { _ in }
-  var extend: () -> Void = {}
   var showCustom: () -> Void = {}
   var setDeadline: (Date) -> Void = { _ in }
   var toggleOption: (TimerOption) -> Void = { _ in }

@@ -24,8 +24,7 @@ It supports Apple silicon and Intel. The app is signed ad hoc and has not been
 notarized by Apple. The cask removes the download's quarantine attribute.
 
 Daybreak has its own preferences. Quit any earlier version and disable its login
-item before switching. Choose **Open at login** in Daybreak if you want it to start
-when you sign in.
+item before switching. **Open at login** is enabled by default on first launch.
 
 ## Using Daybreak
 
@@ -33,22 +32,23 @@ when you sign in.
   <img src="assets/menubar.png" width="98" alt="Daybreak in the menu bar, with a rising sun when active and a crescent moon when off">
 </p>
 
-- Click the menu bar icon and choose **Keep awake** or **∞** for an open-ended
-  session. **End session** lets your Mac sleep as usual.
-- Pick **30 min**, **1 hr** or **2 hr** to start a timer. The **Custom timer** stopwatch button accepts
-  1 to 1,440 minutes or the next occurrence of a clock time. Picking another
-  duration restarts the timer. **+ 15 min** extends the existing deadline.
+- Click the menu bar icon and choose **Keep awake** (or **∞** when timer controls
+  are shown) for an open-ended session. **End session** lets your Mac sleep as usual.
+- Enable **Settings → Show timer controls** to pick **30m**, **1h**, **2h**, or tap the
+  stopwatch button to enter a custom duration (`45m`, `1h 30m`, `2d 4h`, up to less than a
+  year) or 24-hour clock time (`18:30`) directly in the panel. Picking another duration
+  restarts the timer.
 - The panel shows the end time and time remaining. The sun sets as the session
   progresses. Birds cross the daytime sky and shooting stars appear at night.
   Reduce Motion keeps the scene still.
 - **Settings → Keep display on** controls whether the screen may sleep during a session.
   You can set this before starting.
-- In **Settings**, hide timer controls for a smaller panel, show seconds or
-  turn off the menu bar countdown. Hiding controls leaves a running timer intact.
-- **When opened** restores the previous state by default. A timer resumes only
-  if its deadline is still in the future. You can also choose **On** or **Off**.
-- Choose English, Polish or the system language. Opening Settings or the custom
-  timer fades the landscape into a warm daytime or deep blue nighttime sky.
+- In **Settings**, toggle timer controls, the menu bar countdown (`45s`, `42m`, `1h 30m`,
+  `10h`), and seconds in the panel. Hiding timer controls leaves a running timer intact.
+- **When opened** starts **Off** by default. Choose **As before** to restore the previous
+  state (a timer resumes only if its deadline is still in the future), or **On**.
+- Choose English, Polish or the system language. Opening Settings fades the landscape
+  into a warm daytime or moonlit-blue nighttime sky.
 
 Right-click, Option-click or Control-click the menu bar icon to toggle Daybreak.
 Enable **⌃⌥D** in Settings for a global shortcut. In the main panel, use Space or

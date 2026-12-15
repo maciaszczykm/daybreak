@@ -36,6 +36,9 @@ func keepDisplayOn(in source: SettingsSource = settings) -> Bool {
   source.object(forKey: keepDisplayOnKey) as? Bool ?? true
 }
 
+/// Whether Daybreak has already applied its first-launch default for Open at login.
+let openAtLoginInitializedKey = "OpenAtLoginInitialized"
+
 /// What Daybreak does when it opens: comes back as it was left, or is on or off whatever that was.
 enum Opening: String {
   case asLeft, on, off
@@ -44,7 +47,7 @@ enum Opening: String {
 let whenOpenedKey = "WhenOpened"
 
 func whenOpened(in source: SettingsSource = settings) -> Opening {
-  (source.object(forKey: whenOpenedKey) as? String).flatMap(Opening.init) ?? .asLeft
+  (source.object(forKey: whenOpenedKey) as? String).flatMap(Opening.init) ?? .off
 }
 
 /// Whether to keep the Mac awake from the start. `left` is how Daybreak was left; `askedOn`, that
@@ -73,9 +76,9 @@ enum AwakeDuration: String, CaseIterable, Equatable {
   var label: String {
     switch self {
     case .forever: "∞"
-    case .minutes30: "30 min"
-    case .hour1: polish ? "1 godz." : "1 hr"
-    case .hours2: polish ? "2 godz." : "2 hr"
+    case .minutes30: "30m"
+    case .hour1: "1h"
+    case .hours2: "2h"
     }
   }
 }
@@ -86,6 +89,6 @@ enum TimerOption: String, CaseIterable {
   case seconds = "ShowSeconds"
 
   func enabled(in source: SettingsSource = settings) -> Bool {
-    source.object(forKey: rawValue) as? Bool ?? (self != .seconds)
+    source.object(forKey: rawValue) as? Bool ?? (self == .seconds)
   }
 }

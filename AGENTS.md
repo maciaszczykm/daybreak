@@ -15,7 +15,7 @@ A macOS menu bar app that keeps the Mac from going to sleep while it is turned o
     that tests keep no Mac awake.
   - `Language.swift`: the interface's language and its Polish text.
   - `MenuBarIcon.swift`: the menu bar and header sun and moon.
-  - `Session.swift`, `TimerSheet.swift`: deadlines, countdown text and the timer editor.
+  - `Session.swift`: deadlines, countdown text and custom timer parsing.
   - `Landscape.swift`: daylight, the moving sun, moon and mountain layers.
   - `PanelModel.swift`: what the panel shows, what its controls do, and the settings as it shows
     them.

@@ -44,23 +44,107 @@ struct Session: Equatable {
 
   func menuText(at now: Date) -> String {
     let seconds = Int(ceil(remaining(at: now)))
-    return seconds < 60 ? "\(seconds)s" : "\((seconds+59)/60)m"
+    if seconds < 60 { return "\(seconds)s" }
+    let minutes = (seconds + 59) / 60
+    if minutes < 60 { return "\(minutes)m" }
+    let hours = minutes / 60
+    if hours < 24 {
+      let rem = minutes % 60
+      return rem == 0 ? "\(hours)h" : "\(hours)h \(rem)m"
+    }
+    let days = hours / 24
+    let remHours = hours % 24
+    return remHours == 0 ? "\(days)d" : "\(days)d \(remHours)h"
+  }
+}
+
+struct ParsedCustomTime: Equatable {
+  enum Kind: Equatable {
+    case duration(Int)
+    case clock
+  }
+
+  let deadline: Date
+  let kind: Kind
+
+  func preview(from now: Date, calendar: Calendar = .current) -> String {
+    let prefix = dayPrefix(deadline, now: now, calendar: calendar)
+    switch kind {
+    case .duration:
+      return prefix + tr("Until") + " " + clock(deadline)
+    case .clock:
+      return prefix + formatSpan(deadline.timeIntervalSince(now))
+    }
   }
 }
 
 enum CustomTime {
-  case minutes(String)
-  case until(Date)
-  func deadline(from now: Date, calendar: Calendar = .current) -> Date? {
-    switch self {
-    case .minutes(let string):
-      guard let minutes = Int(string), (1...1440).contains(minutes) else { return nil }
-      return now.addingTimeInterval(Double(minutes) * 60)
-    case .until(let date):
-      return calendar.nextDate(
-        after: now, matching: calendar.dateComponents([.hour, .minute], from: date),
-        matchingPolicy: .nextTimePreservingSmallerComponents)
+  /// Maximum duration: strictly less than one year (365 days = 525,600 minutes).
+  static let maxMinutes = 365 * 24 * 60 - 1
+
+  private static func groups(matching pattern: String, in text: String) -> [String?]? {
+    guard let regex = try? NSRegularExpression(pattern: pattern) else { return nil }
+    let range = NSRange(text.startIndex..., in: text)
+    guard let match = regex.firstMatch(in: text, range: range) else { return nil }
+    return (1..<match.numberOfRanges).map { index in
+      let capture = match.range(at: index)
+      guard capture.location != NSNotFound, let swiftRange = Range(capture, in: text) else { return nil }
+      return String(text[swiftRange])
     }
+  }
+
+  /// Parses a duration (`45`, `45m`, `1h 30m`, `2d`, `1d 6h`) or 24-hour clock time (`18:30`, `8:00`).
+  static func parse(_ raw: String, from now: Date, calendar: Calendar = .current) -> ParsedCustomTime? {
+    let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    guard !trimmed.isEmpty else { return nil }
+
+    // 24-hour clock time: HH:MM
+    if let parts = groups(matching: #"^(\d{1,2}):(\d{2})$"#, in: trimmed),
+      let hourText = parts[0], let minuteText = parts[1],
+      let hour = Int(hourText), let minute = Int(minuteText),
+      (0...23).contains(hour), (0...59).contains(minute),
+      let date = calendar.nextDate(
+        after: now, matching: DateComponents(hour: hour, minute: minute),
+        matchingPolicy: .nextTimePreservingSmallerComponents)
+    {
+      return ParsedCustomTime(deadline: date, kind: .clock)
+    }
+
+    // Days with optional hours and/or minutes: 2d, 1.5d, 2d 4h, 1d 2h 30m, 2d 30m
+    if let parts = groups(
+      matching:
+        #"^(\d+(?:\.\d+)?)\s*(?:d|day|days|dni|dzień)(?:\s*(\d+)\s*(?:h|hr|hrs|g|godz\.?))?(?:\s*(\d+)\s*(?:m|min)?)?$"#,
+      in: trimmed),
+      let dayText = parts[0], let days = Double(dayText)
+    {
+      if (parts[1] != nil || parts[2] != nil), dayText.contains(".") { return nil }
+      let extraHours = parts[1].flatMap(Int.init) ?? 0
+      let extraMinutes = parts[2].flatMap(Int.init) ?? 0
+      let minutes = Int((days * 1440).rounded()) + extraHours * 60 + extraMinutes
+      guard (1...maxMinutes).contains(minutes) else { return nil }
+      return ParsedCustomTime(deadline: now.addingTimeInterval(Double(minutes) * 60), kind: .duration(minutes))
+    }
+
+    // Hours with optional minutes: 1h, 1h 30m, 1h30, 1.5h, 48h, 2g
+    if let parts = groups(
+      matching: #"^(\d+(?:\.\d+)?)\s*(?:h|hr|hrs|g|godz\.?)(?:\s*(\d+)\s*(?:m|min)?)?$"#, in: trimmed),
+      let hourText = parts[0], let hours = Double(hourText)
+    {
+      if parts[1] != nil, hourText.contains(".") { return nil }
+      let extraMinutes = parts[1].flatMap(Int.init) ?? 0
+      let minutes = Int((hours * 60).rounded()) + extraMinutes
+      guard (1...maxMinutes).contains(minutes) else { return nil }
+      return ParsedCustomTime(deadline: now.addingTimeInterval(Double(minutes) * 60), kind: .duration(minutes))
+    }
+
+    // Plain minutes: 45, 45m, 45 min
+    if let parts = groups(matching: #"^(\d+)\s*(?:m|min)?$"#, in: trimmed),
+      let minuteText = parts[0], let minutes = Int(minuteText), (1...maxMinutes).contains(minutes)
+    {
+      return ParsedCustomTime(deadline: now.addingTimeInterval(Double(minutes) * 60), kind: .duration(minutes))
+    }
+
+    return nil
   }
 }
 
@@ -69,20 +153,34 @@ func clock(_ date: Date) -> String {
   return String(format: "%02d:%02d", parts.hour ?? 0, parts.minute ?? 0)
 }
 
-func formatRemaining(_ interval: TimeInterval, seconds: Bool = false) -> String {
+func formatSpan(_ interval: TimeInterval, seconds: Bool = false) -> String {
   let count = Int(ceil(max(0, interval)))
-  let span: String
   if count < 60 {
-    span = "\(count) s"
-  } else if seconds {
-    span = (count >= 3600 ? "\(count/3600):" : "") + String(format: "%02d:%02d", count / 60 % 60, count % 60)
-  } else {
-    let minutes = (count + 59) / 60
-    var parts = [String]()
-    if minutes >= 60 { parts.append("\(minutes/60) " + (polish ? "godz." : "hr")) }
-    if minutes % 60 > 0 { parts.append("\(minutes%60) min") }
-    span = parts.joined(separator: " ")
+    return "\(count) s"
   }
+  if seconds {
+    let days = count / 86400
+    let rem = count % 86400
+    if days > 0 {
+      return "\(days)d " + String(format: "%02d:%02d:%02d", rem / 3600, rem / 60 % 60, rem % 60)
+    }
+    return (count >= 3600 ? "\(count/3600):" : "") + String(format: "%02d:%02d", count / 60 % 60, count % 60)
+  }
+  let minutes = (count + 59) / 60
+  let days = minutes / 1440
+  let hours = (minutes % 1440) / 60
+  let remMinutes = minutes % 60
+  var parts = [String]()
+  if days > 0 {
+    parts.append("\(days) " + (polish ? (days == 1 ? "dzień" : "dni") : (days == 1 ? "day" : "days")))
+  }
+  if hours > 0 { parts.append("\(hours) " + (polish ? "godz." : "hr")) }
+  if remMinutes > 0 { parts.append("\(remMinutes) min") }
+  return parts.joined(separator: " ")
+}
+
+func formatRemaining(_ interval: TimeInterval, seconds: Bool = false) -> String {
+  let span = formatSpan(interval, seconds: seconds)
   return polish ? "Jeszcze \(span)" : "\(span) left"
 }
 

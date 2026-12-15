@@ -23,12 +23,13 @@ import Testing
     #expect(keepDisplayOn(in: odd))
   }
 
-  @Test func itOpensAsItWasLeftUnlessToldOtherwise() {
-    #expect(whenOpened(in: [String: Any]()) == .asLeft)
+  @Test func itOpensOffUnlessToldOtherwise() {
+    #expect(whenOpened(in: [String: Any]()) == .off)
+    #expect(whenOpened(in: [whenOpenedKey: "asLeft"]) == .asLeft)
     #expect(whenOpened(in: [whenOpenedKey: "on"]) == .on)
     #expect(whenOpened(in: [whenOpenedKey: "off"]) == .off)
-    #expect(whenOpened(in: [whenOpenedKey: "never"]) == .asLeft)
-    #expect(whenOpened(in: [whenOpenedKey: true]) == .asLeft)
+    #expect(whenOpened(in: [whenOpenedKey: "never"]) == .off)
+    #expect(whenOpened(in: [whenOpenedKey: true]) == .off)
   }
 
   @Test(arguments: [false, true])
@@ -52,11 +53,13 @@ import Testing
     #expect(info["CFBundleIdentifier"] as? String == appIdentifier)
   }
 
-  @Test func durationPresetsHaveExpectedSpans() {
+  @Test func durationPresetsHaveExpectedSpansAndLabels() {
     #expect(AwakeDuration.forever.seconds == nil)
     #expect(AwakeDuration.minutes30.seconds == 1800)
     #expect(AwakeDuration.hour1.seconds == 3600)
     #expect(AwakeDuration.hours2.seconds == 7200)
-
+    #expect(AwakeDuration.minutes30.label == "30m")
+    #expect(AwakeDuration.hour1.label == "1h")
+    #expect(AwakeDuration.hours2.label == "2h")
   }
 }

@@ -18,30 +18,51 @@ var turning: Animation? { panelMoves ? .easeInOut(duration: 0.28) : nil }
 /// Only this transparent overlay redraws at flight speed. The night sky sleeps between meteors.
 struct SkyLife: View {
   let awake: Bool
+  @ViewState private var birdsFlying = false
   @ViewState private var meteor: Date? = nil
   @ViewState private var right = false
   @ViewState private var start = Date()
 
   var body: some View {
-    TimelineView(.animation(minimumInterval: 1 / 30, paused: !panelMoves || (!awake && meteor == nil))) { tick in
-      Canvas { context, _ in
-        if awake {
-          drawBirds(&context, time: panelMoves ? tick.date.timeIntervalSince(start) : 0)
-        } else if let meteor {
-          drawStar(&context, time: tick.date.timeIntervalSince(meteor))
+    ZStack {
+      // Birds keep gliding while fading in/out across the full daylight transition.
+      TimelineView(.animation(minimumInterval: 1 / 30, paused: !panelMoves || !birdsFlying)) { tick in
+        Canvas { context, _ in
+          if awake || birdsFlying {
+            drawBirds(&context, time: panelMoves ? tick.date.timeIntervalSince(start) : 0)
+          }
+        }
+      }
+      .opacity(awake ? 1 : 0)
+      .animation(daylightTransition, value: awake)
+
+      TimelineView(.animation(minimumInterval: 1 / 30, paused: !panelMoves || awake || meteor == nil)) { tick in
+        Canvas { context, _ in
+          if !awake, let meteor {
+            drawStar(&context, time: tick.date.timeIntervalSince(meteor))
+          }
         }
       }
     }
     .frame(width: 364, height: 200).allowsHitTesting(false).accessibilityHidden(true)
     .task(id: awake) {
       meteor = nil
-      guard panelMoves else { return }
+      guard panelMoves else {
+        birdsFlying = awake
+        return
+      }
       if awake {
-        start = Date()
+        if !birdsFlying { start = Date() }
+        birdsFlying = true
         return
       }
       do {
-        try await Task.sleep(for: .seconds(1.6))
+        // Keep birds flying until the 1.45s sunset fade completes, then pause the timeline.
+        if birdsFlying {
+          try await Task.sleep(for: .seconds(1.5))
+          birdsFlying = false
+        }
+        try await Task.sleep(for: .seconds(1.2))
         while !Task.isCancelled {
           right = Bool.random()
           meteor = Date()
@@ -52,6 +73,7 @@ struct SkyLife: View {
       } catch { return }
     }
   }
+
   private func drawStar(_ context: inout GraphicsContext, time: Double) {
     let t = max(0, min(time / 0.89, 1))
     let u = 1 - pow(1 - t, 1.4)

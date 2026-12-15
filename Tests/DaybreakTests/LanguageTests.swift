@@ -55,8 +55,8 @@ import Testing
         let next = Calendar.current.date(byAdding: .day, value: 1, to: start)!
         #expect(dayPrefix(next, now: start) == (pl ? "Jutro · " : "Tomorrow · "))
         #expect(dayPrefix(start, now: start) == "")
-        #expect(AwakeDuration.hour1.label == (pl ? "1 godz." : "1 hr"))
-        #expect(tr("Show timer controls") == (pl ? "Pokaż opcje czasu" : "Show timer controls"))
+        #expect(AwakeDuration.hour1.label == "1h")
+        #expect(tr("Show timer controls") == (pl ? "Pokazuj opcje czasu" : "Show timer controls"))
       }
     }
   }

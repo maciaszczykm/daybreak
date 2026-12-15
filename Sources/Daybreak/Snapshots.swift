@@ -46,7 +46,13 @@ func runDebugCommands() {
       let sample = arguments.contains("--sample")
       var state = sample ? PanelState(awake: true, display: true) : PanelState()
       state.custom = arguments.contains("--custom")
-      state.controls = (sample || TimerOption.controls.enabled()) && !arguments.contains("--compact")
+      if let at = arguments.firstIndex(of: "--custom-input"), arguments.count > at + 1 {
+        state.customInput = arguments[at + 1]
+      }
+      let wantsControls =
+        arguments.contains("--controls") || state.custom || arguments.contains("--duration")
+      state.controls =
+        (wantsControls || (!sample && TimerOption.controls.enabled())) && !arguments.contains("--compact")
       if !sample {
         state.count = TimerOption.count.enabled()
         state.seconds = TimerOption.seconds.enabled()
@@ -88,7 +94,7 @@ func runDebugCommands() {
             ? nil
             : sample
               ? PanelSettings(
-                login: false, shortcut: false, opening: .asLeft, language: nil,
+                login: true, shortcut: false, opening: .off, language: nil,
                 dropdown: snapshotDropdown)
               : PanelSettings(dropdown: snapshotDropdown)
         )

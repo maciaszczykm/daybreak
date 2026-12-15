@@ -1,6 +1,7 @@
 // The app's delegate: what it keeps, and how it starts. What it does is in the Keeper+ files.
 
 import AppKit
+import ServiceManagement
 import SwiftUI
 
 /// The panel's window. A borderless window refuses the keyboard unless told otherwise.
@@ -15,7 +16,7 @@ let turnOffNotification = Notification.Name("\(appIdentifier).off")
 /// What the command opens the app with when it was not running and is to keep the Mac awake.
 let turnOnArgument = "--turn-on"
 
-enum PanelPage { case home, settings, timer }
+enum PanelPage { case home, settings }
 
 final class Keeper: NSObject, NSApplicationDelegate, NSWindowDelegate {
   var statusItem: NSStatusItem!
@@ -23,6 +24,7 @@ final class Keeper: NSObject, NSApplicationDelegate, NSWindowDelegate {
   var hosting: NSHostingView<PanelView>?
   var monitors: [Any] = []
   var page: PanelPage = .home
+  var custom = false
   var pageAnimation: Timer?
   var dropdown: String?  // the id of the setting whose menu is open
   var lastClose = Date.distantPast
@@ -48,6 +50,11 @@ final class Keeper: NSObject, NSApplicationDelegate, NSWindowDelegate {
     statusItem.button?.target = self
     statusItem.button?.action = #selector(clicked)
     statusItem.button?.sendAction(on: [.leftMouseDown, .rightMouseDown])
+
+    if Bundle.main.bundleIdentifier == appIdentifier, !settings.bool(forKey: openAtLoginInitializedKey) {
+      settings.set(true, forKey: openAtLoginInitializedKey)
+      try? SMAppService.mainApp.register()
+    }
 
     restoreSession()
     NSWorkspace.shared.notificationCenter.addObserver(

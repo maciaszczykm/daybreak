@@ -12,13 +12,15 @@ struct Switch: View {
   var body: some View {
     let theme = Theme.forScheme(scheme)
     let track = on ? theme.switchLitTrack : theme.switchOffTrack
-    let thumb = on ? theme.switchLitThumb : Color.white
-    Capsule().fill(track).frame(width: 28, height: 16)
-      .overlay(Capsule().strokeBorder(theme.text.opacity(0.12), lineWidth: 0.5))
+    let thumb = on ? theme.switchLitThumb : theme.switchOffThumb
+    Capsule().fill(track).frame(width: 30, height: 17)
+      .overlay(
+        Capsule().strokeBorder(theme.isLight ? theme.text.opacity(0.12) : theme.accent.opacity(0.16), lineWidth: 0.5)
+      )
       .overlay(alignment: on ? .trailing : .leading) {
         Circle().fill(thumb).frame(width: 13, height: 13)
-          .shadow(color: Color.black.opacity(theme.isLight ? 0.18 : 0.27), radius: 1.2, y: 0.8)
-          .padding(1.5)
+          .shadow(color: Color.black.opacity(theme.isLight ? 0.18 : 0.25), radius: 1.2, y: 0.8)
+          .padding(2)
       }
       .animation(turning, value: on)
   }
@@ -34,57 +36,68 @@ struct SettingLabel: View {
   var body: some View {
     let theme = Theme.forScheme(scheme)
     HStack(spacing: 8) {
-      Image(systemName: icon).font(.system(size: 14, weight: .regular)).foregroundStyle(theme.accent.opacity(0.9))
-        .frame(width: 22, height: 22)
+      Image(systemName: icon).font(.system(size: 13.5, weight: .regular)).foregroundStyle(theme.accent.opacity(0.9))
+        .frame(width: 20, height: 20)
       Text(title).font(.system(size: 13)).foregroundStyle(theme.text).lineLimit(1)
-      HStack(spacing: 3) {
-        ForEach(keys, id: \.self) { key in
-          Text(key).font(.system(size: 11, weight: .medium)).foregroundStyle(theme.key)
-            .frame(minWidth: 18, minHeight: 18)
-            .background(theme.surface, in: RoundedRectangle(cornerRadius: 5))
-            .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(theme.surfaceBorder, lineWidth: 0.5))
+      if !keys.isEmpty {
+        HStack(spacing: 3) {
+          ForEach(keys, id: \.self) { key in
+            Text(key).font(.system(size: 10.5, weight: .medium)).foregroundStyle(theme.key)
+              .frame(minWidth: 18, minHeight: 18)
+              .background(theme.surface, in: RoundedRectangle(cornerRadius: 5))
+              .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(theme.surfaceBorder, lineWidth: 0.5))
+          }
         }
       }
     }
   }
 }
 
-/// A setting's line and a switch. The whole line is the button. What the setting does in more
-/// words shows when the pointer rests on it.
+/// A setting's line and a switch. The whole line is clickable unless disabled, with no full-row hover box.
 struct ToggleLine: View {
   let icon: String
   let title: String
   var keys: [String] = []
-  var note: String? = nil
+  var hint: String? = nil
+  var disabled: Bool = false
   let on: Bool
   let action: () -> Void
-  @ViewState private var hovered = false
   @Environment(\.colorScheme) private var scheme
 
   var body: some View {
     let theme = Theme.forScheme(scheme)
     Button(action: action) {
-      HStack(spacing: 8) {
-        SettingLabel(icon: icon, title: title, keys: keys)
-        Spacer(minLength: 0)
-        Switch(on: on)
+      VStack(alignment: .leading, spacing: 3) {
+        HStack(spacing: 8) {
+          SettingLabel(icon: icon, title: title, keys: keys)
+          Spacer(minLength: 0)
+          Switch(on: on)
+        }
+        .frame(height: 22)
+        if let hint {
+          Text(hint)
+            .font(.system(size: 10.5))
+            .foregroundStyle(theme.muted)
+            .lineLimit(1)
+            .padding(.leading, 28)
+        }
       }
-      .padding(.horizontal, 6).frame(height: 36)
-      .background(hovered ? theme.rowHover : Color.clear, in: RoundedRectangle(cornerRadius: 8))
-      .contentShape(RoundedRectangle(cornerRadius: 8))
+      .padding(.horizontal, 8).padding(.vertical, 7)
+      .contentShape(Rectangle())
     }
-    .buttonStyle(.plain).accessibilityValue(tr(on ? "On" : "Off"))
-    .onHover { hovered = $0 }
-    .help(note ?? "")
+    .buttonStyle(.plain)
+    .disabled(disabled)
+    .opacity(disabled ? 0.45 : 1)
+    .accessibilityValue(tr(on ? "On" : "Off"))
   }
 }
 
-/// A setting's line with a dropdown button, highlighted under the pointer.
+/// A setting's line with a slim pill dropdown trigger.
 struct DropdownRow: View {
   let icon: String
   let title: String
   let value: String
-  var note: String? = nil
+  var hint: String? = nil
   let open: Bool
   let action: () -> Void
   @ViewState private var hovered = false
@@ -92,26 +105,41 @@ struct DropdownRow: View {
 
   var body: some View {
     let theme = Theme.forScheme(scheme)
-    Button(action: action) {
+    VStack(alignment: .leading, spacing: 3) {
       HStack(spacing: 8) {
         SettingLabel(icon: icon, title: title)
         Spacer(minLength: 0)
-        HStack(spacing: 5) {
-          Text(value).font(.system(size: 12, weight: .medium)).foregroundStyle(theme.accent)
-          Image(systemName: "chevron.up.chevron.down").font(.system(size: 9, weight: .semibold))
-            .foregroundStyle(theme.muted)
+        Button(action: action) {
+          HStack(spacing: 5) {
+            Text(value).font(.system(size: 11.5, weight: .medium)).foregroundStyle(theme.accent)
+            Image(systemName: "chevron.up.chevron.down").font(.system(size: 8.5, weight: .semibold))
+              .foregroundStyle(theme.muted)
+          }
+          .padding(.horizontal, 8).frame(height: 22)
+          .background(
+            open ? theme.selected : (hovered ? theme.rowHover : theme.surface),
+            in: RoundedRectangle(cornerRadius: 7)
+          )
+          .overlay(
+            RoundedRectangle(cornerRadius: 7)
+              .strokeBorder(open ? theme.accent.opacity(0.42) : theme.surfaceBorder, lineWidth: 0.5)
+          )
+          .contentShape(Rectangle())
+          .anchorPreference(key: DropdownAnchor.self, value: .bounds) { open ? $0 : nil }
         }
-        .padding(.horizontal, 6).frame(height: DropdownMenu.itemHeight)
-        .background(open ? theme.selected : Color.clear, in: RoundedRectangle(cornerRadius: 8))
-        .contentShape(Rectangle())
-        .anchorPreference(key: DropdownAnchor.self, value: .bounds) { open ? $0 : nil }
+        .buttonStyle(.plain)
+        .onHover { hovered = $0 }
       }
-      .padding(.horizontal, 6).frame(height: 36)
-      .background(hovered || open ? theme.rowHover : Color.clear, in: RoundedRectangle(cornerRadius: 8))
-      .contentShape(RoundedRectangle(cornerRadius: 8))
-    }.buttonStyle(.plain)
-      .onHover { hovered = $0 }
-      .help(note ?? "")
+      .frame(height: 22)
+      if let hint {
+        Text(hint)
+          .font(.system(size: 10.5))
+          .foregroundStyle(theme.muted)
+          .lineLimit(1)
+          .padding(.leading, 28)
+      }
+    }
+    .padding(.horizontal, 8).padding(.vertical, 7)
   }
 }
 
@@ -149,11 +177,11 @@ struct DropdownMenu: View {
       }
     }
     .padding(Self.inset)
-    .frame(minWidth: width)
+    .frame(minWidth: max(width, 112))
     .fixedSize()
     .background(theme.menuBg, in: RoundedRectangle(cornerRadius: 9))
-    .overlay(RoundedRectangle(cornerRadius: 9).strokeBorder(theme.menuBorder, lineWidth: 0.5))
-    .shadow(color: .black.opacity(theme.isLight ? 0.16 : 0.45), radius: 10, y: 4)
+    .overlay(RoundedRectangle(cornerRadius: 9).strokeBorder(theme.menuBorder, lineWidth: 0.75))
+    .shadow(color: .black.opacity(theme.isLight ? 0.16 : 0.48), radius: 12, y: 4)
   }
 }
 

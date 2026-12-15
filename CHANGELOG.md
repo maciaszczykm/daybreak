@@ -15,14 +15,14 @@ released are listed under Unreleased.
   It uses a fresh preferences domain. Set up login and the optional ⌃⌥D shortcut again.
 - The panel changes from night to sunrise when a session begins. Birds fly over the
   hills by day and shooting stars appear at night. Reduce Motion keeps the landscape still.
-- Start a 30-minute, one-hour or two-hour timer, enter a duration or pick an end time.
-  Extend the session by 15 minutes or switch to unlimited time.
-- The sun descends toward the deadline. Remaining time appears in the menu bar
-  and panel, with optional seconds and a compact layout that hides timer controls.
+- Start a `30m`, `1h` or `2h` timer, or type a custom duration (`45m`, `1h 30m`) or clock
+  time (`18:30`) inline in the main panel.
+- The sun descends toward the deadline. Remaining time appears in the panel (with seconds on
+  by default) and optionally in the menu bar (`45s`, `42m`, `1h 30m`, `10h`).
 - Timers keep their original deadline through sleep and relaunch when **When opened**
-  is set to **As before**. Expired sessions stay off.
-- Settings use smaller switches and evenly spaced rows. The version is available via `daybreak --version`.
-  The landscape fades into a quiet sky in Settings and the timer editor.
+  is set to **As before** (defaults to **Off**; **Open at login** defaults to **On**).
+- Settings use compact switches, single-line hints, slim dropdowns, and moonlit blue at night.
+  The version is available via `daybreak --version`.
 - Night controls use moonlight blue. The Polish Keep awake button reads “Nie usypiaj”.
 
 ## 1.2.1 — 2026-12-10

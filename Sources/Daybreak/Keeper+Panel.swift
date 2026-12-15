@@ -13,6 +13,7 @@ extension Keeper {
   func show() {
     guard let button = statusItem.button, let anchor = button.window else { return }
     page = .home
+    custom = false
     dropdown = nil
 
     let hosting = NSHostingView(rootView: makePanelView())
@@ -132,7 +133,6 @@ extension Keeper {
       next.pageProgress = hosting.rootView.pageProgress
       if page == .home {
         next.settings = hosting.rootView.settings
-        next.state.custom = hosting.rootView.state.custom
       }
     }
     displayPanel(next)
@@ -152,35 +152,50 @@ extension Keeper {
 
   func makePanelView() -> PanelView {
     let awake = power.held != nil
+    let defaultInput: String = {
+      guard let session else { return "45m" }
+      let minutes = max(1, Int(ceil(session.remaining(at: Date()) / 60)))
+      if minutes >= 1440 {
+        let d = minutes / 1440
+        let h = (minutes % 1440) / 60
+        return h == 0 ? "\(d)d" : "\(d)d \(h)h"
+      }
+      if minutes >= 60 {
+        let h = minutes / 60
+        let m = minutes % 60
+        return m == 0 ? "\(h)h" : "\(h)h \(m)m"
+      }
+      return "\(minutes)m"
+    }()
     return PanelView(
       state: PanelState(
         awake: awake, display: keepDisplayOn(), session: session, controls: TimerOption.controls.enabled(),
-        count: TimerOption.count.enabled(), seconds: TimerOption.seconds.enabled(), custom: page == .timer),
+        count: TimerOption.count.enabled(), seconds: TimerOption.seconds.enabled(), custom: custom,
+        customInput: defaultInput),
       actions: PanelActions(
         toggleAwake: { [weak self] in self?.toggleAwake() },
         toggleDisplay: { [weak self] in self?.toggleDisplay() },
-        selectDuration: { [weak self] duration in self?.selectDuration(duration) },
-        extend: { [weak self] in
-          guard let self, let session = self.session, session.end > Date() else { return }
-
-          self.setAwake(true, session: session.extended())
+        selectDuration: { [weak self] duration in
+          self?.custom = false
+          self?.selectDuration(duration)
         },
         showCustom: { [weak self] in
           guard let self else { return }
-          self.navigate(to: self.page == .timer ? .home : .timer)
+          self.custom.toggle()
+          self.render()
         },
         setDeadline: { [weak self] end in
           guard let self else { return }
           let now = Date()
-          guard self.page == .timer, end > now else { return }
-          self.navigate(to: .home)
-
+          guard self.custom, end > now else { return }
+          self.custom = false
           self.setAwake(true, session: Session(start: now, end: end))
         },
         toggleOption: { [weak self] option in
-          settings.set(!option.enabled(), forKey: option.rawValue)
+          let next = !option.enabled()
+          settings.set(next, forKey: option.rawValue)
+          if option == .controls, !next { self?.custom = false }
           self?.syncPanelRefreshTimer()
-
           self?.refreshCountdown()
         },
         showSettings: { [weak self] in self?.showSettings() },
@@ -198,16 +213,19 @@ extension Keeper {
   func handleKey(_ event: NSEvent) -> Bool {
     let command = event.modifierFlags.contains(.command)
     switch event.keyCode {
-    case 53:  // escape puts an open menu away first, then the settings, then the panel
+    case 53:  // escape puts an open menu away first, then settings or custom timer, then the panel
       if dropdown != nil {
         openDropdown(nil)
       } else if page != .home {
         navigate(to: .home)
+      } else if custom {
+        custom = false
+        render()
       } else {
         hide()
       }
     case 36, 76, 49:  // return, enter, space
-      guard page == .home else { return false }
+      guard page == .home, !custom else { return false }
       if pageAnimation != nil { return true }
       toggleAwake()
     default:

@@ -43,7 +43,7 @@ forbid() { # <what is checked> <pattern>
   fi
 }
 
-# What Insomnia promises: it makes no requests, reads no files of other apps and no secrets,
+# What Daybreak promises: it makes no requests, reads no files of other apps and no secrets,
 # starts no other program, and has no dependencies.
 forbid "no network code" \
   'URLSession|NSURLConnection|NWConnection|import Network|CFStream|CFSocket|WKWebView|https?://'

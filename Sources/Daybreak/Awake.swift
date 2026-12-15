@@ -1,4 +1,4 @@
-// Keeping the Mac awake: one power assertion, held while Insomnia is on.
+// Keeping the Mac awake: one power assertion, held while Daybreak is on.
 
 import IOKit.pwr_mgt
 
@@ -7,7 +7,7 @@ enum Hold: Equatable {
   case mac, display
 }
 
-/// What to hold for the settings as they are: nothing while Insomnia is off.
+/// What to hold for the settings as they are: nothing while Daybreak is off.
 func wantedHold(awake: Bool, display: Bool) -> Hold? {
   awake ? (display ? .display : .mac) : nil
 }
@@ -20,7 +20,7 @@ func takeAssertion(_ hold: Hold) -> IOPMAssertionID? {
     hold == .display ? kIOPMAssertionTypePreventUserIdleDisplaySleep : kIOPMAssertionTypePreventUserIdleSystemSleep
   var id = IOPMAssertionID(0)
   let status = IOPMAssertionCreateWithName(
-    type as CFString, IOPMAssertionLevel(kIOPMAssertionLevelOn), "Insomnia is turned on" as CFString, &id)
+    type as CFString, IOPMAssertionLevel(kIOPMAssertionLevelOn), "Daybreak is turned on" as CFString, &id)
   return status == kIOReturnSuccess ? id : nil
 }
 

@@ -1,65 +1,64 @@
-# Insomnia
+# Daybreak
 
-[![CI](https://github.com/maciaszczykm/insomnia/actions/workflows/ci.yml/badge.svg)](https://github.com/maciaszczykm/insomnia/actions/workflows/ci.yml)
+[![CI](https://github.com/maciaszczykm/daybreak/actions/workflows/ci.yml/badge.svg)](https://github.com/maciaszczykm/daybreak/actions/workflows/ci.yml)
 
-Keep your Mac from going to sleep. Insomnia is a macOS menu bar app with one button: while it is
-on, the Mac stays awake, and its display too if you want. The eye in the menu bar is open while
-it is on and shut while it is off.
-
-<p align="center">
-  <img src="assets/menubar.png" width="92" alt="Insomnia's menu bar item on a light and a dark menu bar: an open eye while it is on, then a shut eye with lashes while it is off">
-</p>
+Keep your Mac awake from the menu bar. Choose how long it should stay awake and
+whether to keep the display on. A sunrise marks the start of a session. The moon
+returns when your Mac can sleep again.
 
 <p align="center">
-  <img src="assets/demo.png" width="296" alt="The Insomnia panel, alternating between off, a large shut eye over the line Your Mac sleeps as usual, and on, a large open amber eye in a ring over the line Your Mac and its display stay awake, each with Keep display on under it">
+  <img src="assets/demo.png" width="364" alt="Daybreak at night with Keep awake, then at sunrise with End session">
 </p>
 
 ## Install
 
-On macOS 14 or later, with [Homebrew](https://brew.sh):
+Daybreak runs on macOS 14 or later. [Build from source](#build-from-source) to try it
+before the first Daybreak release. Once the renamed Homebrew cask is available, install it with
 
-```bash
-brew install --cask maciaszczykm/tap/insomnia
+```zsh
+brew install --cask maciaszczykm/tap/daybreak
 ```
 
-This puts Insomnia in your Applications folder, built for Apple silicon and Intel, and adds the
-`insomnia` command. Open it like any other app; to have it start with your Mac, turn on **Open at
-login** in its settings (the gear button). `brew upgrade` brings new versions.
+The cask installs `Daybreak.app` in Applications and links the `daybreak` command.
+It supports Apple silicon and Intel. The app is signed ad hoc and has not been
+notarized by Apple. The cask removes the download's quarantine attribute.
 
-Give the cask's whole name, as above: `insomnia` alone is another app in Homebrew, an API
-client, which also installs as `Insomnia.app`. The two cannot be in the Applications folder
-together.
+Daybreak has its own preferences. Quit any earlier version and disable its login
+item before switching. **Open at login** is enabled by default on first launch.
 
-Insomnia is not notarized by Apple, which a downloaded app normally has to be before macOS opens
-it. The cask takes the download's quarantine mark off so that it opens. If you would rather not
-rely on that, [build it yourself](#build-from-source).
+## Using Daybreak
 
-## Features
+<p align="center">
+  <img src="assets/menubar.png" width="98" alt="Daybreak in the menu bar, with a rising sun when active and a crescent moon when off">
+</p>
 
-- Keeps the Mac awake while it is turned on: click the eye in the menu bar, then the large eye
-  in the panel, or pick a timed preset (**∞**, **30m**, **1h**, **2h**) to turn off automatically
-  with a live countdown ring.
-- Turns on or off without opening the panel: click the eye with the other mouse button, or with
-  ⌥ or ⌃ held.
-- Keeps the display on as well, or leaves it to sleep and lock while the Mac goes on working
-  behind it: **Keep display on**, under the duration pills.
-- Shows which it is in the menu bar: the eye is open while the Mac is kept awake, and shut,
-  with lashes, while it is not.
-- Remembers what it was doing. If it was on when it quit, it is on again when it starts. Or have
-  it always open on, or always off: **When opened** in its settings.
-- Turns on or off from any app with ⌃⌥I, once that is turned on in its settings.
-- Works from a terminal: `insomnia on`, `insomnia off`, `insomnia status`.
-- Speaks English and Polish, and supports **System**, **Dark**, and **Light** appearance in its
-  settings (the gear button), which also show its version.
+- Click the menu bar icon and choose **Keep awake** (or **∞** when timer controls
+  are shown) for an open-ended session. **End session** lets your Mac sleep as usual.
+- Enable **Settings → Show timer controls** to pick **30m**, **1h**, **2h**, or tap the
+  stopwatch button to enter a custom duration (`45m`, `1h 30m`, `2d 4h`, up to less than a
+  year) or 24-hour clock time (`18:30`) directly in the panel. Picking another duration
+  restarts the timer.
+- The panel shows the end time and time remaining. The sun sets as the session
+  progresses. Birds cross the daytime sky and shooting stars appear at night.
+  Reduce Motion keeps the scene still.
+- **Settings → Keep display on** controls whether the screen may sleep during a session.
+  You can set this before starting.
+- In **Settings**, toggle timer controls, the menu bar countdown (`45s`, `42m`, `1h 30m`,
+  `10h`), and seconds in the panel. Hiding timer controls leaves a running timer intact.
+- **When opened** starts **Off** by default. Choose **As before** to restore the previous
+  state (a timer resumes only if its deadline is still in the future), or **On**.
+- Choose English, Polish or the system language. Opening Settings fades the landscape
+  into a warm daytime or moonlit-blue nighttime sky.
 
-In the open panel, space or return turns Insomnia on or off, ⌘, opens the settings and escape
-closes it.
+Right-click, Option-click or Control-click the menu bar icon to toggle Daybreak.
+Enable **⌃⌥D** in Settings for a global shortcut. In the main panel, use Space or
+Return to toggle, ⌘, for Settings and Escape to go back or close the panel.
 
 ## What it does and does not stop
 
-Insomnia asks macOS not to sleep, the way `caffeinate` and video players do. That stops the sleep
+Daybreak asks macOS not to sleep, the way `caffeinate` and video players do. That stops the sleep
 that comes when nobody has used the Mac for a while. It changes none of your settings: when
-Insomnia is turned off, quits or crashes, the Mac sleeps as it did before.
+Daybreak is turned off, quits or crashes, the Mac sleeps as it did before.
 
 It does not stop the sleep you ask for yourself:
 
@@ -72,7 +71,7 @@ With **Keep display on** turned off, the display may go dark and the Mac may loc
 settings say; what was running keeps running.
 
 `just assertions` in this repository, or `pmset -g assertions`, shows what macOS is being asked
-by whom. Insomnia's line reads "Insomnia is turned on".
+by whom. Daybreak's line reads "Daybreak is turned on".
 
 ## Requirements
 
@@ -86,11 +85,11 @@ With the Xcode Command Line Tools, build the app into a folder of your choice:
 ./build.sh ~/Applications
 ```
 
-This builds the Swift package and wraps it into `Insomnia.app` there. For the `insomnia` command,
+This builds the Swift package and wraps it into `Daybreak.app` there. For the `daybreak` command,
 link the app's binary into a folder on your `PATH`:
 
 ```bash
-ln -s ~/Applications/Insomnia.app/Contents/MacOS/Insomnia /usr/local/bin/insomnia
+ln -s ~/Applications/Daybreak.app/Contents/MacOS/Daybreak /usr/local/bin/daybreak
 ```
 
 ## Working on it
@@ -101,7 +100,7 @@ one.
 
 | | |
 |---|---|
-| `just run` | Build, and open this copy in place of the running Insomnia |
+| `just run` | Build, and open this copy in place of the running Daybreak |
 | `just stop` | Quit it and go back to the installed copy |
 | `just test` | Run the tests |
 | `just format` | Put the Swift code in the project's style; `just lint` only checks it |
@@ -121,14 +120,14 @@ one.
 ## Command line
 
 ```
-insomnia on | off | toggle            keep the Mac awake, stop, or switch between the two
-insomnia status                       print on or off
-insomnia shell-init                   print zsh completion
-insomnia --help | -h | --version      print these forms, or the version
+daybreak on | off | toggle            keep the Mac awake, stop, or switch between the two
+daybreak status                       print on or off
+daybreak shell-init                   print zsh completion
+daybreak --help | -h | --version      print these forms, or the version
 ```
 
 The command tells the menu bar app what to do, since that is what holds the Mac awake.
-`insomnia on` opens the app if it is not running, and turns it on whatever **When opened** says. `insomnia status` prints `off` while the app is
+`daybreak on` opens the app if it is not running, and turns it on whatever **When opened** says. `daybreak status` prints `off` while the app is
 not running, whatever it was doing when it quit.
 
 To keep the Mac awake for as long as one command runs and no longer, macOS has its own:
@@ -137,15 +136,15 @@ To keep the Mac awake for as long as one command runs and no longer, macOS has i
 For completion, add this to `.zshrc` after `compinit`:
 
 ```zsh
-(( $+commands[insomnia] )) && eval "$(insomnia shell-init)"
+(( $+commands[daybreak] )) && eval "$(daybreak shell-init)"
 ```
 
 ## What it touches
 
-Insomnia makes no network requests, reads no files of other apps, starts no other program and
-asks for no permissions. It keeps its few settings (on or off, the display's switch, what
-it does when opened, the shortcut, the language) in its own preferences, `io.github.maciaszczykm.insomnia`.
+Daybreak makes no network requests, reads no files of other apps, starts no other program and
+asks for no permissions. It keeps its few settings (on or off, session times, timer controls, the display switch, what
+it does when opened, the shortcut, the language) in its own preferences, `io.github.maciaszczykm.daybreak`.
 
 ## License
 
-[MIT](LICENSE). Insomnia comes with no warranty; you use it at your own risk.
+[MIT](LICENSE). Daybreak comes with no warranty; you use it at your own risk.

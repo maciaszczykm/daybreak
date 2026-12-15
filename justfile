@@ -1,9 +1,9 @@
-# Insomnia's chores. Run `just` to list them.
+# Daybreak's chores. Run `just` to list them.
 #
 # These work on a copy of the app built into .build/app, apart from an installed one.
 
-app := justfile_directory() / ".build/app/Insomnia.app"
-bin := app / "Contents/MacOS/Insomnia"
+app := justfile_directory() / ".build/app/Daybreak.app"
+bin := app / "Contents/MacOS/Daybreak"
 
 # List the recipes
 default:
@@ -13,16 +13,16 @@ default:
 build:
     ./build.sh .build/app
 
-# Build, then open this copy in place of whichever Insomnia is running
+# Build, then open this copy in place of whichever Daybreak is running
 run: build
-    -pkill -f "Insomnia.app/Contents/MacOS/Insomnia"
+    -pkill -f "Daybreak.app/Contents/MacOS/Daybreak"
     sleep 1
     open "{{ app }}"
 
 # Quit this copy and go back to the installed one, if there is one
 stop:
     -pkill -f "{{ bin }}"
-    -open /Applications/Insomnia.app
+    -open /Applications/Daybreak.app
 
 # Run the tests; arguments go to `swift test`, such as: just test --filter Language
 test *args:
@@ -49,7 +49,7 @@ lint:
 security *args:
     scripts/security.sh {{ args }}
 
-# Print what macOS is asked to keep awake, and by whom: Insomnia's line is there while it is on
+# Print what macOS is asked to keep awake, and by whom: Daybreak's line is there while it is on
 assertions:
     pmset -g assertions | grep -E "PreventUserIdle(System|Display)Sleep" || true
 
@@ -57,7 +57,7 @@ assertions:
 snapshot file *args: build
     "{{ bin }}" --snapshot "{{ file }}" {{ args }}
 
-# Render the menu bar item shut, open, and every frame in between
+# Render the menu bar item at night, by day, and every frame in between
 snapshot-label file *args: build
     "{{ bin }}" --snapshot-label "{{ file }}" {{ args }}
 
@@ -67,9 +67,14 @@ screenshot: build
 
 # Redo the README's animation of the panel: turned off, then turned on
 demo: build
-    "{{ bin }}" --snapshot .build/demo-off.png --sample --lang en --off
-    "{{ bin }}" --snapshot .build/demo-on.png --sample --lang en
-    swift scripts/demo.swift assets/demo.png .build/demo-off.png .build/demo-on.png
+    #!/bin/zsh
+    set -euo pipefail
+    for phase in 0 0.06 0.14 0.24 0.36 0.48 0.60 0.72 0.84 0.94 1; do
+      state=--on
+      if (( phase < 0.46 )); then state=--off; fi
+      "{{ bin }}" --snapshot ".build/dawn-$phase.png" --sample --lang en "$state" --phase "$phase"
+    done
+    swift scripts/demo.swift assets/demo.png .build/dawn-{0,0.06,0.14,0.24,0.36,0.48,0.60,0.72,0.84,0.94,1}.png
 
 # Redo the README's picture of the menu bar item, on and off
 menubar: build
@@ -105,6 +110,6 @@ release version: lint test
     awk -v heading="## {{ version }} — $(date +%F)" '{ print } /^## Unreleased$/ { print ""; print heading }' CHANGELOG.md > CHANGELOG.new
     command mv -f CHANGELOG.new CHANGELOG.md
     git commit -qam "Release {{ version }}"
-    git tag -a "v{{ version }}" -m "Insomnia {{ version }}"
+    git tag -a "v{{ version }}" -m "Daybreak {{ version }}"
     git push origin main "v{{ version }}"
     echo "Released {{ version }}. The Release workflow now builds the download and points the cask at it."

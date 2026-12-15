@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Insomnia
+@testable import Daybreak
 
 @Suite struct CommandLineTests {
   @Test(arguments: [["--help"], ["-h"], ["--help", "extra"]])
@@ -30,9 +30,9 @@ import Testing
   }
 
   @Test func anUnknownCommandIsNamedAndRefused() {
-    #expect(parseCommandLine(["sleep"]) == .fail("insomnia: no command named sleep\n\(shortUsage)"))
+    #expect(parseCommandLine(["sleep"]) == .fail("daybreak: no command named sleep\n\(shortUsage)"))
     // Commands are written as they are listed, not in capitals.
-    #expect(parseCommandLine(["ON"]) == .fail("insomnia: no command named ON\n\(shortUsage)"))
+    #expect(parseCommandLine(["ON"]) == .fail("daybreak: no command named ON\n\(shortUsage)"))
   }
 
   @Test(arguments: [["on", "now"], ["status", "--verbose"], ["toggle", "off"], ["shell-init", "zsh"]])
@@ -49,10 +49,10 @@ import Testing
   }
 
   @Test func theAppAroundTheBinaryIsFound() {
-    let inside = URL(fileURLWithPath: "/Applications/Insomnia.app/Contents/MacOS/Insomnia")
-    #expect(enclosingApp(of: inside)?.path == "/Applications/Insomnia.app")
+    let inside = URL(fileURLWithPath: "/Applications/Daybreak.app/Contents/MacOS/Daybreak")
+    #expect(enclosingApp(of: inside)?.path == "/Applications/Daybreak.app")
     // A binary built by `swift build` alone is in no app.
-    #expect(enclosingApp(of: URL(fileURLWithPath: "/work/.build/release/Insomnia")) == nil)
+    #expect(enclosingApp(of: URL(fileURLWithPath: "/work/.build/release/Daybreak")) == nil)
     #expect(enclosingApp(of: nil) == nil)
   }
 

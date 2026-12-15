@@ -11,7 +11,7 @@ var pickedLanguage: String? {
 }
 
 /// The interface's language: the one picked in the settings, else Polish where the Mac's
-/// languages, or the language chosen for Insomnia in System Settings, put it before English.
+/// languages, or the language chosen for Daybreak in System Settings, put it before English.
 /// `--lang pl|en` decides it for a snapshot.
 func currentLanguage() -> String {
   if let flag = CommandLine.arguments.firstIndex(of: "--lang"), CommandLine.arguments.count > flag + 1 {
@@ -25,46 +25,43 @@ var polish = currentLanguage() == "pl"
 
 /// The interface's text in Polish, by its English text. The command line stays in English.
 let polishText: [String: String] = [
-  "Awake": "Czuwa",
+  "Your Mac stays awake": "Mac nie zasypia",
+  "Your Mac can sleep": "Mac usypia jak zwykle",
+  "Keep awake": "Nie usypiaj",
+  "End session": "Zakończ sesję",
   "Off": "Wyłączona",
-  "Click to let your Mac sleep.": "Kliknij, aby Mac mógł zasnąć.",
-  "Click to keep your Mac awake.": "Kliknij, aby Mac nie zasypiał.",
-  "Your Mac and its display stay awake": "Mac i jego ekran nie zasypiają",
-  "Your Mac stays awake, its display may sleep": "Mac nie zasypia, ekran może się wygasić",
-  "Your Mac sleeps as usual": "Mac zasypia jak zwykle",
-  "Sleeps as usual": "Zasypia jak zwykle",
-  "Mac & display": "Mac i ekran",
-  "Mac only": "tylko Mac",
-  "Keep awake indefinitely": "Czuwaj bez limitu czasu",
-  "Keep awake for 30 minutes": "Czuwaj przez 30 minut",
-  "Keep awake for 1 hour": "Czuwaj przez 1 godzinę",
-  "Keep awake for 2 hours": "Czuwaj przez 2 godziny",
-  "Closing the lid still puts a MacBook to sleep.": "Zamknięcie pokrywy nadal usypia MacBooka.",
-  "Keep display on": "Nie wygaszaj ekranu",
-  "Off: the display may sleep and lock while the Mac stays awake":
-    "Wyłączone: ekran może się wygasić i zablokować, a Mac dalej nie zasypia",
+  "Until": "Do",
+  "Tomorrow": "Jutro",
+  "Custom timer": "Ustaw czas sesji",
+  "Close custom timer": "Zamknij własny czas",
+  "Try 45m or 18:30": "Np. 45m lub 18:30",
+  "Back": "Wróć",
+  "Update timer": "Zmień czas sesji",
+  "Start session": "Rozpocznij sesję",
+  "Show time in menu bar": "Pokazuj czas na pasku menu",
+  "Show timer controls": "Pokazuj opcje czasu",
+  "Show seconds in panel": "Pokazuj sekundy w panelu",
+  "Keep display on": "Pozostaw ekran włączony",
+  "When off, the display can sleep while Mac stays awake":
+    "Po wyłączeniu ekran może zgasnąć, a Mac nie zaśnie",
   "Settings": "Ustawienia",
-  "Appearance": "Wygląd",
-  "System": "Systemowy",
-  "Dark": "Ciemny",
-  "Light": "Jasny",
   "Language": "Język",
   "Auto": "Auto",
   "Open at login": "Otwieraj po zalogowaniu",
   "When opened": "Po otwarciu",
-  "Whether Insomnia is on when it opens": "Czy Insomnia po otwarciu jest włączona",
+  "Choose whether Daybreak starts active": "Określa stan Daybreak przy uruchomieniu",
   "As before": "Bez zmian",
   "On": "Włączona",
   "Shortcut": "Skrót",
-  "Turns keeping awake on or off from any app": "Włącza lub wyłącza czuwanie z każdej aplikacji",
+  "Toggle keeping awake from any app": "Przełącza czuwanie z dowolnej aplikacji",
   "Another app may be using it.": "Być może używa go inna aplikacja.",
   "The Mac could not be kept awake.": "Nie udało się powstrzymać Maca przed uśpieniem.",
   "macOS refused the request.": "macOS odrzucił prośbę.",
   "Settings (⌘,)": "Ustawienia (⌘,)",
   "Close Settings": "Zamknij ustawienia",
-  "Quit Insomnia": "Zakończ Insomnia",
-  "Insomnia, keeping the Mac awake": "Insomnia, Mac nie zasypia",
-  "Insomnia, off": "Insomnia, wyłączona",
+  "Quit Daybreak": "Zamknij Daybreak",
+  "Daybreak, keeping the Mac awake": "Daybreak, Mac nie zasypia",
+  "Daybreak, off": "Daybreak, wyłączona",
 ]
 
 /// `english` in the interface's language.

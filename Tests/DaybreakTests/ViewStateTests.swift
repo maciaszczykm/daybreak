@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 import Testing
 
-@testable import Insomnia
+@testable import Daybreak
 
 /// A view that turns its state on once it is on screen, and says what it draws with.
 private struct Probe: View {

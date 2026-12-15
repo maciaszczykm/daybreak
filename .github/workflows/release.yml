@@ -57,24 +57,26 @@ jobs:
       - name: Build the app
         run: |
           ./build.sh "$RUNNER_TEMP/out" --universal
-          app="$RUNNER_TEMP/out/Insomnia.app"
+          app="$RUNNER_TEMP/out/Daybreak.app"
           codesign --verify --deep --strict "$app"
-          lipo -archs "$app/Contents/MacOS/Insomnia" | tee /dev/stderr | grep -q "x86_64" 
-          lipo -archs "$app/Contents/MacOS/Insomnia" | grep -q "arm64"
-          "$app/Contents/MacOS/Insomnia" shell-init | grep -q _insomnia
+          archs=$(lipo -archs "$app/Contents/MacOS/Daybreak")
+          echo "$archs" >&2
+          grep -q "x86_64" <<< "$archs"
+          grep -q "arm64" <<< "$archs"
+          grep -q _daybreak < <("$app/Contents/MacOS/Daybreak" shell-init)
 
       # ditto keeps the signature and the app's layout intact, which zip does not promise.
       - name: Zip it
         run: |
-          zip="$RUNNER_TEMP/Insomnia-$VERSION.zip"
-          ditto -c -k --keepParent "$RUNNER_TEMP/out/Insomnia.app" "$zip"
+          zip="$RUNNER_TEMP/Daybreak-$VERSION.zip"
+          ditto -c -k --keepParent "$RUNNER_TEMP/out/Daybreak.app" "$zip"
           echo "ZIP=$zip" >> "$GITHUB_ENV"
           echo "SHA=$(shasum -a 256 "$zip" | cut -d' ' -f1)" >> "$GITHUB_ENV"
 
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" "$ZIP" --title "Insomnia $VERSION" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag
+        run: gh release create "$GITHUB_REF_NAME" "$ZIP" --title "Daybreak $VERSION" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag
 
       # The tap is public, so reading it needs no token; only the push at the end gets it.
       - name: Fetch the tap
@@ -87,22 +89,22 @@ jobs:
       - name: Point the cask at it
         working-directory: tap
         run: |
-          sed -i '' -E -e "s|^  version \".*\"|  version \"$VERSION\"|" -e "s|^  sha256 \".*\"|  sha256 \"$SHA\"|" Casks/insomnia.rb
-          brew style Casks/insomnia.rb
+          sed -i '' -E -e "s|^  version \".*\"|  version \"$VERSION\"|" -e "s|^  sha256 \".*\"|  sha256 \"$SHA\"|" Casks/daybreak.rb
+          brew style Casks/daybreak.rb
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "Point the Insomnia cask at $VERSION"
+          git commit -am "Point the Daybreak cask at $VERSION"
 
       # Install it the way a user would, from the commit about to be pushed, before pushing it.
       - name: Install the cask
         run: |
           brew tap maciaszczykm/tap "$GITHUB_WORKSPACE/tap"
-          brew install --cask maciaszczykm/tap/insomnia
-          app=/Applications/Insomnia.app
+          brew install --cask maciaszczykm/tap/daybreak
+          app=/Applications/Daybreak.app
           [[ "$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$app/Contents/Info.plist")" == "$VERSION" ]]
           codesign --verify --deep --strict "$app"
           if xattr -p com.apple.quarantine "$app" 2>/dev/null; then echo "Still quarantined"; exit 1; fi
-          insomnia shell-init | grep -q _insomnia
+          grep -q _daybreak < <(daybreak shell-init)
 
       - name: Push the cask
         working-directory: tap

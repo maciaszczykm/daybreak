@@ -4,13 +4,6 @@ import AppKit
 import ServiceManagement
 
 extension Keeper {
-  /// Shows the settings in the panel, or puts them away.
-  func showSettings() {
-    settingsShown.toggle()
-    dropdown = nil
-    render()
-  }
-
   /// Opens the menu of a setting, by its id, or puts it away with nil.
   func openDropdown(_ id: String?) {
     dropdown = id
@@ -22,23 +15,16 @@ extension Keeper {
     settings.set(language, forKey: languageKey)
     polish = currentLanguage() == "pl"
     render()
-    statusItem.button?.image = menuBarFrame(open: eyeOpen)  // what VoiceOver says of it is in the language too
+    statusItem.button?.image = menuBarFrame(daylight: daylight)  // what VoiceOver says of it is in the language too
   }
 
-  /// Picks what Insomnia does the next time it opens; what it does now stays.
+  /// Picks what Daybreak does the next time it opens; what it does now stays.
   func setWhenOpened(_ opening: Opening) {
     settings.set(opening.rawValue, forKey: whenOpenedKey)
     render()
   }
 
-  /// Picks the panel's appearance: system, dark, or light.
-  func setAppearance(_ appearance: AppAppearance) {
-    settings.set(appearance.rawValue, forKey: appearanceKey)
-    applyWindowAppearance()
-    render()
-  }
-
-  /// Turns ⌃⌥I on or off. If another app holds those keys, it stays off and says so.
+  /// Turns ⌃⌥D on or off. If another app holds those keys, it stays off and says so.
   func toggleShortcut() {
     let on = !shortcutOn
     if on && !setShortcut({ [weak self] in self?.toggleAwake() }) {

@@ -1,18 +1,18 @@
-// The `insomnia` command:
-//   insomnia on | off | toggle            keep the Mac awake, stop, or switch between the two
-//   insomnia status                       print on or off
-//   insomnia shell-init                   zsh completion, for eval "$(insomnia shell-init)" in zshrc
-//   insomnia --help | -h | --version      the usage, or the version
+// The `daybreak` command:
+//   daybreak on | off | toggle            keep the Mac awake, stop, or switch between the two
+//   daybreak status                       print on or off
+//   daybreak shell-init                   zsh completion, for eval "$(daybreak shell-init)" in zshrc
+//   daybreak --help | -h | --version      the usage, or the version
 // Typed with no arguments in a terminal, it prints the usage too, instead of starting a second menu bar app.
 
 import AppKit
 
 /// Completion for zsh: the commands, and nothing after one.
 let shellInit = """
-  _insomnia() {
+  _daybreak() {
     (( CURRENT == 2 )) && compadd on off toggle status shell-init
   }
-  (( $+functions[compdef] )) && compdef _insomnia insomnia
+  (( $+functions[compdef] )) && compdef _daybreak daybreak
   """
 
 /// What to do about keeping the Mac awake.
@@ -33,13 +33,13 @@ enum CommandLineAction: Equatable {
 
 let usageText = """
   Usage:
-    insomnia on | off | toggle            keep the Mac awake, stop, or switch between the two
-    insomnia status                       print on or off
-    insomnia shell-init                   zsh completion, for eval "$(insomnia shell-init)" in zshrc
-    insomnia --help | -h | --version      this text, or the version
+    daybreak on | off | toggle            keep the Mac awake, stop, or switch between the two
+    daybreak status                       print on or off
+    daybreak shell-init                   zsh completion, for eval "$(daybreak shell-init)" in zshrc
+    daybreak --help | -h | --version      this text, or the version
   """
 
-let shortUsage = "Usage: insomnia on | off | toggle | status"
+let shortUsage = "Usage: daybreak on | off | toggle | status"
 
 /// Works out what `arguments` (without the program's name) ask for, touching nothing.
 func parseCommandLine(_ arguments: [String]) -> CommandLineAction {
@@ -58,7 +58,7 @@ func parseCommandLine(_ arguments: [String]) -> CommandLineAction {
   case "shell-init": action = .shellInit
   case "status": action = .status
   default:
-    guard let turn = Turn(rawValue: first) else { return .fail("insomnia: no command named \(first)\n\(shortUsage)") }
+    guard let turn = Turn(rawValue: first) else { return .fail("daybreak: no command named \(first)\n\(shortUsage)") }
     action = .turn(turn)
   }
   // None of the commands takes anything after it.
@@ -89,7 +89,7 @@ func realExecutable() -> URL? {
   return URL(fileURLWithPath: executable).resolvingSymlinksInPath()
 }
 
-/// The app this binary is inside of, if it is inside one: `Insomnia.app/Contents/MacOS/Insomnia`.
+/// The app this binary is inside of, if it is inside one: `Daybreak.app/Contents/MacOS/Daybreak`.
 func enclosingApp(of executable: URL?) -> URL? {
   guard let executable else { return nil }
   let app = executable.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
@@ -114,7 +114,7 @@ func runCommandLine() {
   let arguments = Array(CommandLine.arguments.dropFirst())
 
   // The command run through its link has no bundle identifier, while the app started by the
-  // system or by `open` has one; so a bare `insomnia` with none was typed in a terminal.
+  // system or by `open` has one; so a bare `daybreak` with none was typed in a terminal.
   if arguments.isEmpty, Bundle.main.bundleIdentifier == nil {
     print(usageText)
     exit(0)
@@ -127,7 +127,7 @@ func runCommandLine() {
     print(usageText)
     exit(0)
   case .version:
-    print(appVersion().map { "insomnia \($0)" } ?? "insomnia (unknown version)")
+    print(appVersion().map { "daybreak \($0)" } ?? "daybreak (unknown version)")
     exit(0)
   case .shellInit:
     print(shellInit)
@@ -151,7 +151,7 @@ func runCommandLine() {
       settings.synchronize()
       if awake {
         guard let app = enclosingApp(of: realExecutable()) else {
-          fail("insomnia: Insomnia is not running, and this command is not inside Insomnia.app to open it.")
+          fail("daybreak: Daybreak is not running, and this command is not inside Daybreak.app to open it.")
         }
         let done = DispatchSemaphore(value: 0)
         var problem: Error?
@@ -163,7 +163,7 @@ func runCommandLine() {
           done.signal()
         }
         _ = done.wait(timeout: .now() + 10)
-        if let problem { fail("insomnia: could not open Insomnia: \(problem.localizedDescription)") }
+        if let problem { fail("daybreak: could not open Daybreak: \(problem.localizedDescription)") }
       }
     }
     print(awake ? "on" : "off")

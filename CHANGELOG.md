@@ -5,6 +5,8 @@ released are listed under Unreleased.
 
 ## Unreleased
 
+## 2.0.0 — 2026-12-15
+
 - The main button changes colour in sync with the sky and uses a centred text label.
 - Startup settings sit together. Selected timers and switches use accent colours, and
   the remaining time matches the serif end time.

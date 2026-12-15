@@ -82,7 +82,7 @@ struct ToggleLine: View {
             .padding(.leading, 28)
         }
       }
-      .padding(.horizontal, 8).padding(.vertical, 7)
+      .padding(.horizontal, 8).padding(.vertical, 4)
       .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
@@ -139,7 +139,7 @@ struct DropdownRow: View {
           .padding(.leading, 28)
       }
     }
-    .padding(.horizontal, 8).padding(.vertical, 7)
+    .padding(.horizontal, 8).padding(.vertical, 4)
   }
 }
 

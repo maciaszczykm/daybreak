@@ -34,20 +34,20 @@ item before switching. **Open at login** is enabled by default on first launch.
 
 - Click the menu bar icon and choose **Keep awake** (or **∞** when timer controls
   are shown) for an open-ended session. **End session** lets your Mac sleep as usual.
-- Enable **Settings → Show timer controls** to pick **30m**, **1h**, **2h**, or tap the
-  stopwatch button to enter a custom duration (`45m`, `1h 30m`, `2d 4h`, up to less than a
+- In **Settings → Session duration**, enable **Show timer controls**. Pick **30m**, **1h**,
+  **2h**, or tap the stopwatch button to enter a custom duration (`45m`, `1h 30m`, `2d 4h`, up to less than a
   year) or 24-hour clock time (`18:30`) directly in the panel. Picking another duration
   restarts the timer.
 - The panel shows the end time and time remaining. The sun sets as the session
   progresses. Birds cross the daytime sky and shooting stars appear at night.
   Reduce Motion keeps the scene still.
-- **Settings → Keep display on** controls whether the screen may sleep during a session.
-  You can set this before starting.
-- In **Settings**, toggle timer controls, the menu bar countdown (`45s`, `42m`, `1h 30m`,
+- In **Settings → Keeping awake**, use **Keep display on** to choose whether the screen
+  may sleep during a session. You can set this before starting.
+- In **Session duration**, toggle timer controls, the menu bar countdown (`45s`, `42m`, `1h 30m`,
   `10h`), and seconds in the panel. Hiding timer controls leaves a running timer intact.
-- **When opened** starts **Off** by default. Choose **As before** to restore the previous
-  state (a timer resumes only if its deadline is still in the future), or **On**.
-- Choose English, Polish or the system language. Opening Settings fades the landscape
+- In **Settings → General**, **When opened** defaults to **Off**. Choose **As before** to
+  restore the previous state (a timer resumes only if its deadline is still in the future), or **On**.
+- In **General**, choose English, Polish or the system language. Opening Settings fades the landscape
   into a warm daytime or moonlit-blue nighttime sky.
 
 Right-click, Option-click or Control-click the menu bar icon to toggle Daybreak.

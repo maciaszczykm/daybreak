@@ -45,6 +45,9 @@ let polishText: [String: String] = [
   "When off, the display can sleep while Mac stays awake":
     "Po wyłączeniu ekran może zgasnąć, a Mac nie zaśnie",
   "Settings": "Ustawienia",
+  "General": "Ogólne",
+  "Keeping awake": "Czuwanie",
+  "Session duration": "Czas sesji",
   "Language": "Język",
   "Auto": "Auto",
   "Open at login": "Otwieraj po zalogowaniu",
